@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Randos raquettes</title>
+<meta name="theme-color" content="#1f4d3d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Raquettes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: guide de terrain pratique, lisible dehors sur un téléphone.
+IDEA: le présentoir des topos raquettes de l'office de tourisme, mais sur une carte IGN.
+PICTURE: carte IGN pleine largeur, pastilles colorées par difficulté, tracé de la sortie choisie.
+COLOUR and TYPE: vert sapin, blanc neige, orange balisage ; vert/bleu/rouge pour facile/modéré/difficile ; Barlow Condensed + Barlow.
+LAYOUT: filtres, carte, liste triable, fiche détaillée de la sortie sélectionnée.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1714);--ink:light-dark(#10201b,#e8f0ec);--mute:light-dark(#4f625b,#9fb3ab);
+--fir:light-dark(#1f4d3d,#7fc0a2);--firbg:light-dark(#1f4d3d,#163a2e);--snow:light-dark(#f3f7f5,#13211c);
+--line:light-dark(#d5e0db,#25362f);--or:#ff6a13;--easy:#2e9d4f;--mod:#1a73e8;--hard:#d32f2f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,6vw,42px)}h2{font-size:26px}h3{font-size:20px;margin:18px 0 8px}
+.band{padding:clamp(16px,3vw,36px) max(4vw,14px)}
+.wrap{max-width:1100px;margin:0 auto}
+.head{background:var(--firbg);color:#fff;padding-bottom:14px;padding-top:max(clamp(16px,3vw,36px),env(safe-area-inset-top))}
+body{padding-bottom:env(safe-area-inset-bottom)}
+.head p{margin:6px 0 0;color:#d6ebe2;max-width:64ch}
+.filters{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;align-items:center}
+.fg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fg>span{font-size:13px;color:#cfe5db;margin-right:2px}
+.chip{min-height:40px;padding:0 12px;border-radius:20px;border:2px solid rgba(255,255,255,.45);background:none;color:#fff;font:600 14px Barlow,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:#fff;color:#1f4d3d;border-color:#fff}
+.chip:focus-visible,.card:focus-visible,.btn:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+select.chip{appearance:none;padding-right:12px}select.chip option{color:#10201b}
+.mapwrap{position:relative;background:var(--snow)}
+#map{height:min(58vh,600px);min-height:340px}
+#warn{display:none;position:absolute;inset:14px;z-index:1000;align-items:center;justify-content:center;text-align:center;background:var(--bg);border:2px solid var(--or);border-radius:12px;padding:20px;font-size:17px}
+#warn.on{display:flex}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:8px max(4vw,14px);font-size:13px;color:var(--mute);background:var(--snow);border-bottom:1px solid var(--line)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+#count{font-weight:600;color:var(--ink)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:12px}
+.card{display:grid;grid-template-columns:6px minmax(0,1fr);gap:0 12px;text-align:left;padding:12px 12px 12px 0;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:15px/1.35 Barlow,sans-serif;cursor:pointer;overflow:hidden}
+.card.on{border-color:var(--or)}
+.card .bar{border-radius:0 4px 4px 0}
+.card b{display:block;font-size:16px}
+.card .meta{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--mute);font-size:14px;margin-top:4px}
+.card .meta span{white-space:nowrap}
+.ppl{letter-spacing:1px;white-space:nowrap}
+.ppl i{font-style:normal;opacity:.25}.ppl i.f{opacity:1}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;color:#fff;font:600 12px/1.6 Barlow,sans-serif;white-space:nowrap}
+.detail{border-top:4px solid var(--or);background:var(--snow)}
+.dhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:14px}
+.kpis div{background:var(--bg);padding:10px 12px}
+.kpis b{display:block;font:700 clamp(20px,3.6vw,26px)/1.1 "Barlow Condensed",sans-serif}
+.kpis span{font-size:13px;color:var(--mute)}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,4vw,44px)}
+.times{width:100%;border-collapse:collapse;font-size:15px}
+.times th,.times td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.times th:first-child,.times td:first-child{text-align:left;white-space:normal}
+.times thead th{font-weight:600;color:var(--mute);font-size:13px;white-space:normal}
+.times tr.tot td{font-weight:700;color:var(--fir)}
+.prof{position:relative;height:130px}.prof svg{position:absolute;inset:0;width:100%;height:100%}
+ul.tips{margin:0;padding-left:20px}ul.tips li{margin-bottom:7px}
+.warnbox{border-left:4px solid var(--hard);background:var(--bg);padding:10px 12px;border-radius:6px;margin-top:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;border:0;background:var(--fir);color:var(--bg);font:600 15px Barlow,sans-serif;text-decoration:none;cursor:pointer}
+.btn.ghost{background:none;border:2px solid var(--fir);color:var(--fir)}
+.btn[disabled]{opacity:.45;cursor:default}
+.note{font-size:14px;color:var(--mute)}
+.pinlbl{background:var(--or);color:#fff;border:2px solid #fff;border-radius:14px;padding:2px 9px;font:700 14px/1.3 "Barlow Condensed",sans-serif;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}.list{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<header class="band head"><div class="wrap">
+<h1>Randos raquettes à moins d'une heure du Rosay</h1>
+<p>Touche une pastille sur la carte ou une fiche dans la liste : tu obtiens le tracé, les temps en raquettes, la route en voiture et tout ce qu'il faut pour préparer la sortie.</p>
+<div class="filters">
+ <div class="fg" id="fDiff"><span>Difficulté</span>
+  <button class="chip on" data-v="Facile"><i class="dot" style="background:var(--easy)"></i>Facile</button>
+  <button class="chip on" data-v="Modéré"><i class="dot" style="background:var(--mod)"></i>Modéré</button>
+  <button class="chip on" data-v="Difficile"><i class="dot" style="background:var(--hard)"></i>Difficile</button></div>
+ <div class="fg" id="fTraf"><span>Fréquentation</span>
+  <button class="chip on" data-v="light">Tranquille</button>
+  <button class="chip on" data-v="moderate">Modérée</button>
+  <button class="chip on" data-v="heavy">Fréquentée</button>
+  <button class="chip on" data-v="na">Non mesurée</button></div>
+ <div class="fg"><span>Route</span><button class="chip on" id="f60">≤ 1 h</button></div>
+ <div class="fg"><span>Trier par</span>
+  <select class="chip" id="sort"><option value="calm">Plus tranquille d'abord</option><option value="drive">Plus proche en voiture</option><option value="diff">Plus facile d'abord</option><option value="time">Plus courte d'abord</option></select></div>
+</div>
+</div></header>
+
+<section class="mapwrap">
+<div id="map"></div>
+<div id="warn">Ici, l'affichage des fonds de carte est bloqué.<br>Vérifie ta connexion : la carte et les tracés ont besoin du réseau la première fois.</div>
+</section>
+<div class="legend"><span id="count">…</span>
+ <span><i class="dot" style="background:var(--easy)"></i>Facile</span><span><i class="dot" style="background:var(--mod)"></i>Modéré</span><span><i class="dot" style="background:var(--hard)"></i>Difficile</span>
+ <span>Fréquentation : <span class="ppl"><i class="f">●</i><i>●</i><i>●</i></span> tranquille → <span class="ppl"><i class="f">●</i><i class="f">●</i><i class="f">●</i></span> fréquentée</span><span>★ chalet du Rosay</span></div>
+
+<section class="band detail" id="detail" hidden><div class="wrap" id="dIn"></div></section>
+
+<section class="band"><div class="wrap">
+<h2>Toutes les sorties</h2>
+<p class="note" id="driveNote">Calcul des temps de route depuis le Rosay…</p>
+<div class="list" id="list"></div>
+<p class="note" style="margin-top:18px">Sources : AllTrails (longueur, dénivelé, difficulté, niveau de fréquentation moyen mesuré sur l'activité des utilisateurs) et offices de tourisme des Aravis (itinéraires balisés raquettes, fréquentation non mesurée). Temps de route et tracés calculés par l'IGN au moment où tu ouvres la page. Le tracé relie le départ et le point clé par les chemins connus de l'IGN : il est indicatif, la boucle exacte est sur la fiche AllTrails. Avant chaque sortie : bulletin d'avalanche (BERA) de Météo-France pour le massif, et enneigement auprès de l'office de tourisme.</p>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+// DATA-START
+const HOME={n:'Chalets du Rosay',ll:[45.921079,6.4338456]};
+const AT=id=>`https://www.alltrails.com/fr/trail/${id}`;
+const D=[
+ {id:'rosay-danay',n:'Tête du Danay depuis le chalet',m:'Aravis · Saint-Jean-de-Sixt',diff:'Modéré',tr:'na',len:null,up:null,type:'A/R',s:HOME,via:[{n:'Ferme du Danay',ll:[45.92257,6.4420475]}],o:{n:'Tête du Danay',ll:[45.922067,6.448342]},trace:true,url:AT(10723866),noCar:true,
+  notes:['Départ à pied depuis le chalet, pas de voiture.','Repas possible à la Ferme du Danay (refuge-restaurant), réservation au 06 67 96 75 07.','Balisage peint au sol, invisible sous la neige : avoir le GPX.']},
+ {id:'bouchet',n:'Vallée du Bouchet (itinéraire raquettes n° 19)',m:'Aravis · Le Grand-Bornand',diff:'Facile',tr:'na',len:null,up:null,type:'A/R',s:{n:'Parking de la patinoire',ll:[45.940953,6.43148]},o:{n:'Fond de la vallée du Bouchet',ll:[45.9377,6.4555]},trace:true,url:'https://www.legrandbornand.com',
+  notes:['Itinéraire balisé raquettes en fond de vallée, le long du Borne, au pied de la chaîne des Aravis.','Itinéraire officiel : ouvert selon l\'enneigement, se renseigner à l\'office de tourisme (04 50 02 78 00).','Ne pas marcher sur les pistes de ski de fond damées.']},
+ {id:'gettiers',n:'Boucle des Gettiers (itinéraire raquettes n° 18)',m:'Aravis · Le Grand-Bornand, plateau du Rosay',diff:'Facile',tr:'na',len:1900,up:60,type:'Boucle',s:{n:'Arrivée télécabine du Rosay',ll:[45.959027,6.455951]},o:{n:'Les Gettiers (L\'Ancoly)',ll:[45.96409,6.459743]},trace:true,url:'https://www.legrandbornand.com',estUp:true,
+  notes:['Accès par la télécabine du Rosay depuis le village (payante).','Boucle balisée et damée, environ 50 min, vue sur le plateau du Rosay et la chaîne du Bargy.','Ouverte selon l\'enneigement, pendant les horaires de la télécabine.']},
+ {id:'glieres',n:'Sentier découverte du plateau des Glières',m:'Bornes · Plateau des Glières',diff:'Facile',tr:'heavy',len:5311,up:96,type:'A/R',s:{n:'Monument des Glières',ll:[45.965271,6.334208]},trace:false,url:AT(10579033),
+  notes:['Grand plateau ouvert et presque plat : idéal pour une première sortie.','Lieu de mémoire de la Résistance (monument et panneaux d\'explication).','Le tracé exact n\'est pas dessiné ici : le suivre sur AllTrails ou sur le balisage du plateau.']},
+ {id:'lacvert',n:'Boucle du Lac Vert',m:'Pays du Mont-Blanc · Passy',diff:'Facile',tr:'heavy',len:3701,up:97,type:'Boucle',s:{n:'Parking de Plaine-Joux',ll:[45.950815,6.739363]},o:{n:'Lac Vert',ll:[45.949932,6.753121]},trace:true,url:AT(10708779),
+  notes:['Vue sur le Mont-Blanc. Route d\'accès étroite et en lacets : pneus neige ou chaînes.','Petit lac en forêt, souvent du monde le week-end.']},
+ {id:'chatillon',n:'Crêt de Châtillon et Crêt de l\'Aigle',m:'Bauges · Semnoz',diff:'Modéré',tr:'heavy',len:7403,up:244,type:'Boucle',s:{n:'Parking du Semnoz',ll:[45.807939,6.10223]},o:{n:'Crêt de Châtillon',ll:[45.797222,6.104722]},trace:true,url:AT(10892970),
+  notes:['Panorama à 360° sur les lacs et le Mont-Blanc.','Station du Semnoz : beaucoup de monde le week-end, partir tôt.']},
+ {id:'croixfry',n:'Col de la Croix Fry – Croix du Colomban',m:'Aravis · Manigod',diff:'Modéré',tr:'heavy',len:9495,up:349,type:'Boucle',s:{n:'Col de la Croix Fry',ll:[45.877292,6.404473]},o:{n:'Croix du Colomban',ll:[45.885148,6.375368]},trace:true,url:AT(10908755),
+  notes:['Belvédère très connu, fréquenté aussi par les gens qui montent en télécabine.']},
+ {id:'andey',n:'Pointe d\'Andey depuis Solaison',m:'Bornes · Brizon',diff:'Modéré',tr:'heavy',len:3219,up:361,type:'Boucle',s:{n:'Plateau de Solaison',ll:[46.033213,6.428058]},o:{n:'Pointe d\'Andey',ll:[46.042936,6.418034]},trace:true,url:AT(10892917),
+  notes:['Montée courte mais très raide.','Le sommet se termine par une falaise : rester loin du bord, surtout avec des corniches de neige.']},
+ {id:'bachais',n:'Croix des Salles et alpage de Beauregard',m:'Val d\'Arly · Combloux',diff:'Modéré',tr:'moderate',len:8208,up:434,type:'Boucle',s:{n:'Chalet des Bâchais',ll:[45.881618,6.59129]},via:[{n:'Croix des Salles',ll:[45.876866,6.594993]}],o:{n:'Alpage de Beauregard',ll:[45.882241,6.613275]},trace:true,url:AT(10989860),
+  notes:['Belvédère face au Mont-Blanc.','Le Chalet des Bâchais est un restaurant au départ.']},
+ {id:'auges',n:'Chalets des Auges',m:'Bornes · Entremont',diff:'Modéré',tr:'moderate',len:12231,up:502,type:'Boucle',s:{n:'Entremont',ll:[45.956641,6.388524]},o:{n:'Chalets des Auges',ll:[45.959587,6.359419]},trace:true,url:AT(10926797),
+  notes:['Longue boucle en alpage dans le massif des Bornes, au calme.']},
+ {id:'septfreres',n:'La Croix des Sept Frères',m:'Giffre · Arâches-la-Frasse',diff:'Modéré',tr:'moderate',len:8851,up:513,type:'Boucle',s:{n:'Église d\'Arâches',ll:[46.043073,6.632612]},o:{n:'Croix des Sept Frères',ll:[46.042506,6.664096]},trace:true,url:AT(10462976),
+  notes:['À la limite de l\'heure de route (par Cluses) : vérifier le temps calculé.']},
+ {id:'mazerie',n:'La Mazerie – La Tannaz',m:'Aravis · Le Grand-Bornand',diff:'Modéré',tr:'light',len:6598,up:266,type:'Boucle',s:{n:'La Mazerie',ll:[45.966494,6.432182]},trace:false,url:AT(11268190),
+  notes:['Sortie tranquille tout près de chez toi.','Le tracé n\'est pas dessiné ici : le charger depuis AllTrails.']},
+ {id:'mayeres',n:'Plateau de Mayères',m:'Pays du Mont-Blanc · Sallanches',diff:'Modéré',tr:'light',len:5472,up:224,type:'Boucle',s:{n:'Refuge de Mayères',ll:[45.950221,6.587181]},trace:false,url:AT(11356002),
+  notes:['Boucle en forêt et alpage au-dessus de Sallanches, peu fréquentée.','Refuge-restaurant de Mayères : 04 50 78 29 28, paiement en espèces ou chèque.','Le point affiché est le refuge, pas le parking : vérifier l\'accès sur AllTrails.']},
+ {id:'piton',n:'Tour du Grand Piton',m:'Salève · Beaumont',diff:'Modéré',tr:'light',len:8851,up:313,type:'Boucle',s:{n:'Parking des Pitons',ll:[46.092203,6.139906]},trace:false,url:AT(11427690),
+  notes:['Vue sur Genève, le Léman et le Jura.','La route du Salève peut être fermée ou glissante en hiver.','Le tracé n\'est pas dessiné ici : le charger depuis AllTrails.']},
+ {id:'planrebord',n:'Col des Aravis – Plan Rebord',m:'Aravis · La Giettaz',diff:'Difficile',tr:'heavy',len:5633,up:281,type:'Boucle',s:{n:'Col des Aravis',ll:[45.872341,6.464746]},o:{n:'Plan Rebord',ll:[45.857084,6.468599]},trace:true,url:AT(10501040),
+  notes:['Vue directe sur le Mont-Blanc.','Plan Rebord est une buvette-restaurant : se renseigner sur l\'ouverture en hiver (06 05 46 08 76).','Route du col des Aravis : vérifier qu\'elle est ouverte et déneigée.']},
+ {id:'lessy',n:'Lac de Lessy depuis le Chinaillon',m:'Bornes · Le Grand-Bornand',diff:'Difficile',tr:'heavy',len:10300,up:853,type:'Boucle',s:{n:'Le Chinaillon',ll:[45.971557,6.447951]},o:{n:'Lac de Lessy',ll:[45.98769,6.438289]},trace:true,url:AT(10488843),alpine:true,
+  notes:['Gros dénivelé (+850 m) : sortie de journée.','Passages en pente sous les crêtes : itinéraire de montagne en hiver.']},
+ {id:'danaygb',n:'Tête du Danay depuis Le Grand-Bornand',m:'Aravis · Le Grand-Bornand',diff:'Difficile',tr:'heavy',len:10944,up:806,type:'Boucle',s:{n:'Parking de la patinoire',ll:[45.940953,6.43148]},o:{n:'Tête du Danay',ll:[45.922067,6.448342]},trace:true,url:AT(10715163),
+  notes:['Montée par l\'itinéraire raquettes n° 32 « Sur Frête », à travers la forêt d\'épicéas.','Pause possible à la Ferme du Danay (06 67 96 75 07).']},
+ {id:'danayconfins',n:'Tête du Danay depuis Les Confins',m:'Aravis · La Clusaz',diff:'Difficile',tr:'moderate',len:9817,up:759,type:'A/R',s:{n:'Chapelle des Confins',ll:[45.919844,6.478226]},o:{n:'Tête du Danay',ll:[45.922067,6.448342]},trace:true,url:AT(10762570),
+  notes:['Stationnement difficile aux Confins : arriver tôt.']},
+ {id:'danaysjs',n:'Tête du Danay par Corengy',m:'Aravis · Saint-Jean-de-Sixt',diff:'Difficile',tr:'moderate',len:8047,up:501,type:'A/R',s:{n:'Aire de Corengy',ll:[45.925184,6.422235]},via:[{n:'Ferme du Danay',ll:[45.92257,6.4420475]}],o:{n:'Tête du Danay',ll:[45.922067,6.448342]},trace:true,url:AT(11045045),
+  notes:['Juste sous le chalet : même sommet, départ plus bas.']},
+ {id:'jaillet',n:'Col du Jaillet – Petit Croisse Baulet',m:'Val d\'Arly · Megève',diff:'Difficile',tr:'heavy',len:13197,up:919,type:'Boucle',s:{n:'Télécabine du Jaillet',ll:[45.864713,6.618047]},o:{n:'Petit Croisse Baulet',ll:[45.886033,6.558826]},trace:true,url:AT(10348145),alpine:true,
+  notes:['Très beau panorama sur le Mont-Blanc, mais long et soutenu (+920 m).','Crête finale exposée au vent : itinéraire de montagne en hiver.']},
+ {id:'buffaz',n:'Col de la Buffaz',m:'Aravis · Thônes',diff:'Difficile',tr:'moderate',len:6920,up:519,type:'Boucle',s:{n:'Le Sappey',ll:[45.912041,6.317492]},o:{n:'Col de la Buffaz',ll:[45.931108,6.34203]},trace:true,url:AT(10975880),
+  notes:['Montée et descente très raides par endroits.','Près du chalet d\'alpage du col : attention aux chutes de neige du toit.']},
+ {id:'torraz',n:'Tête du Torraz',m:'Val d\'Arly · La Giettaz',diff:'Difficile',tr:'light',len:11748,up:733,type:'Boucle',s:{n:'La Giettaz',ll:[45.862088,6.49526]},o:{n:'Tête du Torraz',ll:[45.861799,6.532595]},trace:true,url:AT(10270026),
+  notes:['Sortie tranquille avec une vue magnifique sur le Mont-Blanc depuis le sommet.','Départ indiqué au village : le départ exact (Le Plan) est sur AllTrails.']},
+ {id:'surcou',n:'Sur Cou depuis Beffay',m:'Bornes · Glières-Val-de-Borne',diff:'Difficile',tr:'light',len:11748,up:823,type:'A/R',s:{n:'Beffay',ll:[46.02222,6.388931]},o:{n:'Sur Cou',ll:[46.020032,6.346343]},trace:true,url:AT(10491552),alpine:true,
+  notes:['Très peu fréquenté, gros dénivelé.','Fin de montée raide : itinéraire de montagne en hiver.']}
+];
+// DATA-END
+const TRAF={light:{l:'Tranquille',n:1},moderate:{l:'Modérée',n:2},heavy:{l:'Fréquentée',n:3},na:{l:'Non mesurée',n:0}};
+const DIFF={'Facile':{c:'#2e9d4f',k:1},'Modéré':{c:'#1a73e8',k:2},'Difficile':{c:'#d32f2f',k:3}};
+const SNOW={tassee:{h:3,up:300,hd:4,down:600},fraiche:{h:2,up:200,hd:3,down:450}};
+function legTime(km,up,down,s){const th=km/(down>up?s.hd:s.h),tv=up/s.up+down/s.down;return Math.max(th,tv)+Math.min(th,tv)/2;}
+function hikeTime(km,up,s){return legTime(km/2,up,0,s)+legTime(km/2,0,up,s);} // moitié montée, moitié descente
+function fmtH(h){const m=Math.round(h*60/5)*5;return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0');}
+function fmtMin(m){m=Math.round(m);return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0');}
+function hav(a,b){const R=6371000,r=Math.PI/180,dLa=(b[0]-a[0])*r,dLo=(b[1]-a[1])*r;const s=Math.sin(dLa/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(s));}
+function lengthOf(ll){let s=0;for(let i=1;i<ll.length;i++)s+=hav(ll[i-1],ll[i]);return s;}
+function resample(ll,n){const tot=lengthOf(ll),step=tot/(n-1),out=[ll[0]],cum=[0];for(let i=1;i<ll.length;i++)cum.push(cum[i-1]+hav(ll[i-1],ll[i]));
+ let j=1;for(let k=1;k<n-1;k++){const t=k*step;while(j<ll.length-1&&cum[j]<t)j++;const f=(t-cum[j-1])/((cum[j]-cum[j-1])||1);out.push([ll[j-1][0]+(ll[j][0]-ll[j-1][0])*f,ll[j-1][1]+(ll[j][1]-ll[j-1][1])*f]);}
+ out.push(ll[ll.length-1]);return {pts:out,step};}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+// état
+const st={diff:new Set(['Facile','Modéré','Difficile']),traf:new Set(['light','moderate','heavy','na']),max60:true,sort:'calm',sel:null};
+const drive={},trace={};
+try{Object.assign(drive,JSON.parse(localStorage.getItem('rr-drive')||'{}'));}catch(e){}
+
+function stats(h){const t=trace[h.id];let km=h.len!=null?h.len/1000:null,up=h.up,est=!!h.estUp;
+ if(km==null&&t&&t.len){km=t.len*2/1000;}
+ if(up==null&&t&&t.up!=null){up=t.up;}
+ return {km,up,est:est||(h.up==null&&!(t&&t.up!=null)),t:km!=null&&up!=null?{a:hikeTime(km,up,SNOW.tassee),b:hikeTime(km,up,SNOW.fraiche)}:null};}
+function ppl(tr){const n=TRAF[tr].n;return n?`<span class="ppl" title="${TRAF[tr].l}">${[1,2,3].map(i=>`<i class="${i<=n?'f':''}">●</i>`).join('')}</span>`:'<span class="ppl" title="Non mesurée">–</span>';}
+function visible(h){if(!st.diff.has(h.diff)||!st.traf.has(h.tr))return false;if(st.max60&&!h.noCar&&drive[h.id]&&drive[h.id].min>62)return false;return true;}
+function sorted(){const arr=D.filter(visible),dm=h=>h.noCar?0:(drive[h.id]?drive[h.id].min:999),tk=h=>{const s=stats(h);return s.t?s.t.a:99;};
+ const by={calm:(a,b)=>(TRAF[a.tr].n||2.5)-(TRAF[b.tr].n||2.5)||dm(a)-dm(b),drive:(a,b)=>dm(a)-dm(b),diff:(a,b)=>DIFF[a.diff].k-DIFF[b.diff].k||dm(a)-dm(b),time:(a,b)=>tk(a)-tk(b)}[st.sort];
+ return arr.sort(by);}
+function renderList(){const arr=sorted();
+ $('count').textContent=arr.length+' sortie'+(arr.length>1?'s':'')+' affichée'+(arr.length>1?'s':'');
+ $('list').innerHTML=arr.map(h=>{const s=stats(h),d=drive[h.id];
+  return `<button type="button" class="card${st.sel===h.id?' on':''}" data-id="${h.id}"><span class="bar" style="background:${DIFF[h.diff].c}"></span><span>
+  <b>${esc(h.n)}</b><span class="note">${esc(h.m)}</span>
+  <span class="meta"><span class="badge" style="background:${DIFF[h.diff].c}">${h.diff}</span>${ppl(h.tr)}
+  <span>${s.km!=null?s.km.toFixed(1).replace('.',',')+' km':'… km'}</span><span>${s.up!=null?'+'+Math.round(s.up)+' m':''}</span>
+  <span>${s.t?'≈ '+fmtH(s.t.a):''}</span><span>${h.noCar?'à pied du chalet':d?'🚗 '+fmtMin(d.min):'🚗 …'}</span></span></span></button>`;}).join('')||'<p>Aucune sortie avec ces filtres.</p>';
+ $('list').querySelectorAll('.card').forEach(b=>b.onclick=()=>select(b.dataset.id,true));
+ drawMarkers();}
+
+// carte
+let map=null,mk=null,lay=null,profRO=null;
+function drawMarkers(){if(!map)return;mk.clearLayers();
+ for(const h of D){if(!visible(h))continue;const on=st.sel===h.id;
+  const m=L.circleMarker(h.s.ll,{radius:on?12:8,color:on?'#ff6a13':'#fff',weight:on?4:2,fillColor:DIFF[h.diff].c,fillOpacity:1}).addTo(mk);
+  m.bindTooltip(h.n,{direction:'top',offset:[0,-8]});m.on('click',()=>select(h.id,false));}}
+function sel(){return D.find(h=>h.id===st.sel);}
+
+async function getJson(u,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||20000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json();}finally{clearTimeout(t);}}
+const f=p=>p.ll[1].toFixed(6)+','+p.ll[0].toFixed(6);
+async function ign(pts,profile){const mid=pts.slice(1,-1).map(f).join('|');
+ const u=`https://data.geopf.fr/navigation/itineraire?resource=${profile==='car'?'bdtopo-osrm':'bdtopo-pgr'}&profile=${profile}&optimization=${profile==='car'?'fastest':'shortest'}&start=${f(pts[0])}&end=${f(pts[pts.length-1])}${mid?'&intermediates='+encodeURIComponent(mid):''}&geometryFormat=geojson&getSteps=false&timeUnit=minute&distanceUnit=kilometer`;
+ const j=await getJson(u);const c=j.geometry&&j.geometry.coordinates;if(!c||c.length<2)throw new Error('vide');
+ return {ll:c.map(([lo,la])=>[la,lo]),dist:+j.distance,dur:+j.duration};}
+async function getEle(pts){const lon=pts.map(p=>p[1].toFixed(6)).join('|'),lat=pts.map(p=>p[0].toFixed(6)).join('|');
+ const j=await getJson(`https://data.geopf.fr/altimetrie/1.0/calcul/alti/rest/elevation.json?lon=${lon}&lat=${lat}&resource=ign_rgealti_world&zonly=true`,15000);
+ const z=j.elevations.map(v=>typeof v==='object'?v.z:v);if(z.length!==pts.length||z.some(v=>v<-50||v>5000))throw new Error('ele');return z;}
+
+async function computeDrives(){const todo=D.filter(h=>!h.noCar&&!drive[h.id]);let done=0;
+ const worker=async()=>{while(todo.length){const h=todo.shift();try{const r=await ign([HOME,h.s],'car');drive[h.id]={min:r.dur,km:r.dist};}catch(e){drive[h.id]=null;delete drive[h.id];}
+  done++;$('driveNote').textContent=`Temps de route depuis le Rosay (IGN) : ${done}/${done+todo.length}…`;renderList();}};
+ await Promise.all([worker(),worker(),worker()]);
+ try{localStorage.setItem('rr-drive',JSON.stringify(drive));}catch(e){}
+ const miss=D.filter(h=>!h.noCar&&!drive[h.id]).length;
+ $('driveNote').textContent=miss?`Temps de route indisponible pour ${miss} sortie(s) (réseau ?).`:'Temps de route en voiture calculés par l\'IGN depuis le Rosay (sans trafic ni neige : prévoir plus en hiver). Le filtre « ≤ 1 h » masque celles au-delà.';
+ renderList();}
+
+async function getTrace(h){if(trace[h.id])return trace[h.id];
+ const r=await ign([h.s,...(h.via||[]),h.o],'pedestrian');const len=lengthOf(r.ll);let z=null,step=0,up=null,rs=null;
+ try{const s=resample(r.ll,Math.min(120,Math.max(40,Math.round(len/30))));z=await getEle(s.pts);step=s.step;rs=s.pts;up=0;for(let i=1;i<z.length;i++)if(z[i]>z[i-1])up+=z[i]-z[i-1];}catch(e){}
+ return trace[h.id]={ll:r.ll,len,z,step,up,rs};}
+
+function drawProfile(z,step){const s=$('profSvg');if(!s)return;const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const lo=Math.min(...z),hi=Math.max(...z),pad=22,x=i=>pad+i*(W-pad*2)/(z.length-1),y=v=>H-24-(v-lo)/((hi-lo)||1)*(H-44);
+ const d=z.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(''),km=((z.length-1)*step/1000).toFixed(1).replace('.',',');
+ s.innerHTML=`<path d="${d}L${x(z.length-1)} ${H-24}L${x(0)} ${H-24}Z" fill="#ff6a13" opacity=".18"/><path d="${d}" fill="none" stroke="#ff6a13" stroke-width="3"/>
+ <text x="${pad}" y="${H-6}" font-size="13" fill="currentColor">départ</text><text x="${W-pad}" y="${H-6}" font-size="13" text-anchor="end" fill="currentColor">point clé · ${km} km</text>
+ <text x="${pad}" y="${Math.max(14,y(z[0])-8)}" font-size="13" fill="currentColor">${Math.round(z[0])} m</text><text x="${W-pad}" y="${Math.max(14,y(z[z.length-1])-8)}" font-size="13" text-anchor="end" fill="currentColor">${Math.round(z[z.length-1])} m</text>`;};
+ if(profRO)profRO.disconnect();profRO=new ResizeObserver(draw);profRO.observe(s);draw();}
+
+function renderDetail(h,msg){const s=stats(h),d=drive[h.id],t=trace[h.id];
+ const gm=`https://www.google.com/maps/dir/?api=1&destination=${h.s.ll.join(',')}&travelmode=driving`;
+ const kit=['Raquettes, bâtons avec rondelles neige, chaussures montantes imperméables','Vêtements chauds en couches, gants et bonnet de rechange, lunettes de soleil, crème solaire','Thermos boisson chaude, en-cas, eau','Téléphone chargé + batterie, GPX chargé hors-ligne, frontale (nuit vers 17 h en décembre)','Petite trousse de secours et couverture de survie'];
+ if(h.diff==='Difficile')kit.push('En terrain de montagne raide : DVA, pelle et sonde (et savoir s\'en servir), ou renoncer si le risque d\'avalanche est marqué');
+ $('dIn').innerHTML=`<div class="dhead"><h2>${esc(h.n)}</h2><span class="badge" style="background:${DIFF[h.diff].c}">${h.diff}</span>${ppl(h.tr)}<span class="note">${TRAF[h.tr].l}</span></div>
+ <p class="note" style="margin:4px 0 0">${esc(h.m)} · ${esc(h.type)}</p>
+ <div class="kpis">
+  <div><b>${s.km!=null?s.km.toFixed(1).replace('.',',')+' km':'…'}</b><span>total ${h.len==null?'(calculé A/R)':''}</span></div>
+  <div><b>${s.up!=null?'+'+Math.round(s.up)+' m':'…'}</b><span>dénivelé positif${s.est?' (estim.)':''}</span></div>
+  <div><b>${s.t?fmtH(s.t.a)+' – '+fmtH(s.t.b):'…'}</b><span>marche en raquettes, hors pauses</span></div>
+  <div><b>${h.noCar?'à pied':d?fmtMin(d.min):'…'}</b><span>${h.noCar?'départ du chalet':d?'route depuis le Rosay · '+d.km.toFixed(0)+' km':'route depuis le Rosay'}</span></div>
+ </div>
+ ${h.alpine||h.diff==='Difficile'?`<div class="warnbox"><b>Itinéraire de montagne en hiver.</b> Non balisé raquettes. Consulte le bulletin d'avalanche (BERA) du massif la veille, évite après de fortes chutes de neige ou par redoux, et renonce si tu as un doute.</div>`:''}
+ <div class="cols" style="margin-top:6px"><div>
+  <h3>Temps en raquettes</h3>
+  ${s.t?`<table class="times"><thead><tr><th></th><th>Neige tassée / trace faite</th><th>Neige fraîche, trace à faire</th></tr></thead><tbody>
+   <tr><td>Marche</td><td>${fmtH(s.t.a)}</td><td>${fmtH(s.t.b)}</td></tr>
+   <tr><td>+ pauses (≈ 20 %)</td><td>${fmtH(s.t.a*1.2)}</td><td>${fmtH(s.t.b*1.2)}</td></tr>
+   ${d?`<tr><td>+ route aller-retour</td><td>${fmtH(s.t.a*1.2+d.min*2/60)}</td><td>${fmtH(s.t.b*1.2+d.min*2/60)}</td></tr>`:''}
+   <tr class="tot"><td>Départ conseillé du chalet</td><td>${depart(s.t.a*1.2+(d?d.min*2/60:0))}</td><td>${depart(s.t.b*1.2+(d?d.min*2/60:0))}</td></tr></tbody></table>
+   <p class="note">Base : 3 km/h, 300 m/h en montée et 600 m/h en descente en neige tassée ; 2 km/h, 200 m/h et 450 m/h en neige fraîche. Départ calculé pour être rentré au chalet avant 16 h 30.</p>`:'<p class="note">En attente du tracé pour calculer.</p>'}
+  <h3>Profil départ → point clé</h3>
+  <div class="prof"><svg id="profSvg"></svg></div>
+  <p class="note">${h.trace?(t&&t.z?'Altitudes IGN le long du tracé.':msg||'Chargement…'):'Pas de tracé dessiné pour cette boucle : voir AllTrails.'}</p>
+ </div><div>
+  <h3>Bon à savoir</h3><ul class="tips">${h.notes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  <h3>Dans le sac</h3><ul class="tips">${kit.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  <div class="btns">
+   ${h.noCar?'':`<a class="btn" href="${gm}">Itinéraire voiture</a>`}
+   <a class="btn ghost" href="${h.url}">Fiche ${h.url.includes('alltrails')?'AllTrails':'office de tourisme'}</a>
+   <button class="btn ghost" id="bGpx" ${t?'':'disabled'}>GPX du tracé</button>
+   <button class="btn ghost" id="bZoom">Centrer la carte</button>
+  </div>
+  <p class="note">Départ : ${esc(h.s.n)} (${h.s.ll[0].toFixed(5)}, ${h.s.ll[1].toFixed(5)}).${h.o?' Point clé : '+esc(h.o.n)+'.':''}</p>
+ </div></div>`;
+ if(t&&t.z)drawProfile(t.z,t.step);
+ $('bGpx').onclick=()=>dlGpx(h);$('bZoom').onclick=()=>{zoomTo(h);$('map').scrollIntoView({behavior:'smooth'});};}
+function depart(hours){const back=16.5*60,m=Math.round((back-hours*60)/15)*15;if(m<7*60)return 'trop long pour la journée';return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0');}
+function zoomTo(h){if(!map)return;const t=trace[h.id];if(t)map.fitBounds(L.latLngBounds(t.ll).pad(0.2));else map.setView(h.s.ll,14);}
+function dlGpx(h){const t=trace[h.id];if(!t)return;const pts=t.rs||t.ll,z=t.rs?t.z:null;
+ const trk=pts.map((p,i)=>`<trkpt lat="${p[0].toFixed(6)}" lon="${p[1].toFixed(6)}">${z?`<ele>${Math.round(z[i])}</ele>`:''}</trkpt>`).join('\n');
+ const wpt=[h.s,...(h.via||[]),h.o].filter(Boolean).map(p=>`<wpt lat="${p.ll[0]}" lon="${p.ll[1]}"><name>${esc(p.n)}</name></wpt>`).join('\n');
+ const x=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Claude" xmlns="http://www.topografix.com/GPX/1/1">\n${wpt}\n<trk><name>${esc(h.n)} (indicatif)</name><trkseg>\n${trk}\n</trkseg></trk>\n</gpx>\n`;
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'application/gpx+xml'}));a.download=h.id+'.gpx';document.body.appendChild(a);a.click();a.remove();}catch(e){}}
+
+let run=0;
+async function select(id,fromList){st.sel=id;const h=sel(),my=++run;renderList();$('detail').hidden=false;renderDetail(h);
+ if(map){lay.clearLayers();
+  L.circleMarker(h.s.ll,{radius:9,color:'#fff',weight:3,fillColor:'#ff6a13',fillOpacity:1}).addTo(lay).bindTooltip('Départ · '+h.s.n,{permanent:true,direction:'top',offset:[0,-10],className:'pinlbl'});
+  if(h.o)L.circleMarker(h.o.ll,{radius:9,color:'#fff',weight:3,fillColor:'#ff6a13',fillOpacity:1}).addTo(lay).bindTooltip(h.o.n,{permanent:true,direction:'right',offset:[10,0],className:'pinlbl'});
+  map.setView(h.s.ll,14);}
+ if(fromList)$('map').scrollIntoView({behavior:'smooth'});
+ if(!h.trace)return;
+ try{const t=await getTrace(h);if(my!==run)return;
+  if(map){L.polyline(t.ll,{color:'#ff6a13',weight:6,opacity:.95}).addTo(lay);L.polyline(t.ll,{color:'#fff',weight:2,opacity:.9,dashArray:'2 10'}).addTo(lay);zoomTo(h);}
+  renderDetail(h);renderList();}
+ catch(e){if(my===run)renderDetail(h,'Tracé indisponible pour le moment (réseau ?). Réessaie plus tard ou utilise la fiche AllTrails.');}}
+
+// filtres
+document.querySelectorAll('#fDiff .chip,#fTraf .chip').forEach(b=>b.onclick=()=>{const set=b.closest('#fDiff')?st.diff:st.traf,v=b.dataset.v;
+ if(set.has(v)&&set.size>1)set.delete(v);else set.add(v);b.classList.toggle('on',set.has(v));renderList();});
+$('f60').onclick=()=>{st.max60=!st.max60;$('f60').classList.toggle('on',st.max60);renderList();};
+$('sort').onchange=e=>{st.sort=e.target.value;renderList();};
+
+if(typeof L==='undefined'){$('warn').classList.add('on');}
+else{
+ map=L.map('map').setView([45.95,6.45],10);
+ const ignT=(layer,fmt,max)=>L.tileLayer(`https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${layer}&STYLE=normal&TILEMATRIXSET=PM&FORMAT=${fmt}&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}`,{maxZoom:19,maxNativeZoom:max,attribution:'© IGN'});
+ const plan=ignT('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2','image/png',18),photo=ignT('ORTHOIMAGERY.ORTHOPHOTOS','image/jpeg',19);
+ const topo=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:19,maxNativeZoom:17,attribution:'© OpenTopoMap, © OpenStreetMap'});
+ plan.addTo(map);L.control.layers({'Plan IGN':plan,'Topo (courbes)':topo,'Photo aérienne':photo},null,{collapsed:true}).addTo(map);L.control.scale({imperial:false}).addTo(map);
+ let ok=0,bad=0;for(const l of [plan,topo,photo]){l.on('tileload',()=>ok++);l.on('tileerror',()=>{bad++;if(!ok&&bad>=4)$('warn').classList.add('on');});}
+ mk=L.layerGroup().addTo(map);lay=L.layerGroup().addTo(map);
+ L.marker(HOME.ll,{icon:L.divIcon({className:'',html:'<div class="pinlbl">★ Rosay</div>',iconSize:null,iconAnchor:[30,12]})}).addTo(map);
+ map.fitBounds(L.latLngBounds(D.map(h=>h.s.ll)).pad(0.05));
+}
+renderList();computeDrives();
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>
