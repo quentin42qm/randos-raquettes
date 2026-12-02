@@ -243,9 +243,19 @@ async function ign(pts,profile){const mid=pts.slice(1,-1).map(f).join('|');
  const u=`https://data.geopf.fr/navigation/itineraire?resource=${profile==='car'?'bdtopo-osrm':'bdtopo-pgr'}&profile=${profile}&optimization=${profile==='car'?'fastest':'shortest'}&start=${f(pts[0])}&end=${f(pts[pts.length-1])}${mid?'&intermediates='+encodeURIComponent(mid):''}&geometryFormat=geojson&getSteps=false&timeUnit=minute&distanceUnit=kilometer`;
  const j=await getJson(u);const c=j.geometry&&j.geometry.coordinates;if(!c||c.length<2)throw new Error('vide');
  return {ll:c.map(([lo,la])=>[la,lo]),dist:+j.distance,dur:+j.duration};}
-async function getEle(pts){const lon=pts.map(p=>p[1].toFixed(6)).join('|'),lat=pts.map(p=>p[0].toFixed(6)).join('|');
+// altitudes : IGN d'abord, Open-Meteo en secours ; trous comblés par interpolation
+function fillZ(z,n){if(!Array.isArray(z)||z.length!==n)throw new Error('ele');z=z.map(v=>{v=typeof v==='object'&&v?v.z:v;return typeof v==='number'&&v>-50&&v<5000?v:null;});
+ if(z.filter(v=>v!=null).length<n*0.7)throw new Error('ele');
+ for(let i=0;i<n;i++)if(z[i]==null){let a=i-1,b=i+1;while(b<n&&z[b]==null)b++;z[i]=a<0?z[b]:b>=n?z[a]:z[a]+(z[b]-z[a])/(b-a);}return z;}
+async function eleIGN(pts){const lon=pts.map(p=>p[1].toFixed(6)).join('|'),lat=pts.map(p=>p[0].toFixed(6)).join('|');
  const j=await getJson(`https://data.geopf.fr/altimetrie/1.0/calcul/alti/rest/elevation.json?lon=${lon}&lat=${lat}&resource=ign_rgealti_world&zonly=true`,15000);
- const z=j.elevations.map(v=>typeof v==='object'?v.z:v);if(z.length!==pts.length||z.some(v=>v<-50||v>5000))throw new Error('ele');return z;}
+ return fillZ(j.elevations,pts.length);}
+async function eleOM(pts){let z=[];for(let i=0;i<pts.length;i+=100){const c=pts.slice(i,i+100);
+ const j=await getJson(`https://api.open-meteo.com/v1/elevation?latitude=${c.map(p=>p[0].toFixed(5)).join(',')}&longitude=${c.map(p=>p[1].toFixed(5)).join(',')}`,15000);z=z.concat(j.elevation);}
+ return fillZ(z,pts.length);}
+let eleSrc={};
+async function getEle(pts,id){try{const z=await eleIGN(pts);eleSrc[id]='IGN';return z;}catch(e){const z=await eleOM(pts);eleSrc[id]='Open-Meteo (moins précis)';return z;}}
+function gain(z){const sm=z.map((v,i)=>(z[Math.max(0,i-1)]+v+z[Math.min(z.length-1,i+1)])/3);let u=0;for(let i=1;i<sm.length;i++)if(sm[i]>sm[i-1])u+=sm[i]-sm[i-1];return u;}
 
 async function computeDrives(){const todo=D.filter(h=>!h.noCar&&!drive[h.id]);let done=0;
  const worker=async()=>{while(todo.length){const h=todo.shift();try{const r=await ign([HOME,h.s],'car');drive[h.id]={min:r.dur,km:r.dist};}catch(e){drive[h.id]=null;delete drive[h.id];}
@@ -256,9 +266,9 @@ async function computeDrives(){const todo=D.filter(h=>!h.noCar&&!drive[h.id]);le
  $('driveNote').textContent=miss?`Temps de route indisponible pour ${miss} sortie(s) (réseau ?).`:'Temps de route en voiture calculés par l\'IGN depuis le Rosay (sans trafic ni neige : prévoir plus en hiver). Le filtre « ≤ 1 h » masque celles au-delà.';
  renderList();}
 
-async function getTrace(h){if(trace[h.id])return trace[h.id];
+async function getTrace(h){if(trace[h.id]&&trace[h.id].z)return trace[h.id];
  const r=await ign([h.s,...(h.via||[]),h.o],'pedestrian');if(hav(h.s.ll,r.ll[0])>10)r.ll.unshift(h.s.ll);if(h.o&&hav(h.o.ll,r.ll[r.ll.length-1])>10)r.ll.push(h.o.ll);const len=lengthOf(r.ll);let z=null,step=0,up=null,rs=null;
- try{const s=resample(r.ll,Math.min(120,Math.max(40,Math.round(len/30))));z=await getEle(s.pts);step=s.step;rs=s.pts;up=0;for(let i=1;i<z.length;i++)if(z[i]>z[i-1])up+=z[i]-z[i-1];}catch(e){}
+ try{const s=resample(r.ll,Math.min(120,Math.max(40,Math.round(len/30))));z=await getEle(s.pts,h.id);step=s.step;rs=s.pts;up=gain(z);}catch(e){z=null;}
  return trace[h.id]={ll:r.ll,len,z,step,up,rs};}
 
 function drawProfile(z,step){const s=$('profSvg');if(!s)return;const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;
@@ -292,7 +302,7 @@ function renderDetail(h,msg){const s=stats(h),d=drive[h.id],t=trace[h.id];
    <p class="note">Base : 3 km/h, 300 m/h en montée et 600 m/h en descente en neige tassée ; 2 km/h, 200 m/h et 450 m/h en neige fraîche. Départ calculé pour être rentré au chalet avant 16 h 30.</p>`:'<p class="note">En attente du tracé pour calculer.</p>'}
   <h3>Profil départ → point clé</h3>
   <div class="prof"><svg id="profSvg"></svg></div>
-  <p class="note">${h.trace?(t&&t.z?'Altitudes IGN le long du tracé.':msg||'Chargement…'):'Pas de tracé dessiné pour cette boucle : voir AllTrails.'}</p>
+  <p class="note">${h.trace?(t&&t.z?'Altitudes '+(eleSrc[h.id]||'IGN')+' le long du tracé.':t?'Altitudes indisponibles pour le moment (réseau ?) : dénivelé et temps non calculés. Rouvre la fiche plus tard.':msg||'Chargement…'):'Pas de tracé dessiné pour cette boucle : voir AllTrails.'}</p>
  </div><div>
   <h3>Bon à savoir</h3><ul class="tips">${h.notes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
   <h3>Dans le sac</h3><ul class="tips">${kit.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
