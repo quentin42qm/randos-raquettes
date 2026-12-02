@@ -332,7 +332,7 @@ else{
  plan.addTo(map);L.control.layers({'Plan IGN':plan,'Topo (courbes)':topo,'Photo aérienne':photo},null,{collapsed:true}).addTo(map);L.control.scale({imperial:false}).addTo(map);
  let ok=0,bad=0;for(const l of [plan,topo,photo]){l.on('tileload',()=>ok++);l.on('tileerror',()=>{bad++;if(!ok&&bad>=4)$('warn').classList.add('on');});}
  mk=L.layerGroup().addTo(map);lay=L.layerGroup().addTo(map);
- L.marker(HOME.ll,{icon:L.divIcon({className:'',html:'<div class="pinlbl">★ Chalet du Rosay</div>',iconSize:null,iconAnchor:[62,12]})}).addTo(map);
+ L.marker(HOME.ll,{zIndexOffset:-1000,icon:L.divIcon({className:'',html:'<div class="pinlbl" style="cursor:pointer">★ Chalet du Rosay</div>',iconSize:null,iconAnchor:[62,40]})}).addTo(map).on('click',()=>{const h=D.find(x=>x.fav);if(h)select(h.id,false);});
  map.fitBounds(L.latLngBounds(D.map(h=>h.s.ll)).pad(0.05));
 }
 renderList();computeDrives();
