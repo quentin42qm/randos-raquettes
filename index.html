@@ -222,9 +222,19 @@ function renderList(){const arr=sorted();
 // carte
 let map=null,mk=null,lay=null,profRO=null;
 function drawMarkers(){if(!map)return;mk.clearLayers();
- for(const h of D){if(!visible(h))continue;const on=st.sel===h.id;
-  const m=L.circleMarker(h.s.ll,{radius:on?12:8,color:on?'#ff6a13':'#fff',weight:on?4:2,fillColor:DIFF[h.diff].c,fillOpacity:1}).addTo(mk);
-  m.bindTooltip(h.n,{direction:'top',offset:[0,-8]});m.on('click',()=>select(h.id,false));}}
+ // la sortie favorite (départ du chalet) est dessinée en dernier pour rester au-dessus
+ const arr=D.filter(visible).sort((a,b)=>(a.fav?1:0)-(b.fav?1:0));
+ for(const h of arr){const on=st.sel===h.id;
+  const m=L.circleMarker(h.s.ll,{radius:on?13:(h.fav?11:9),color:on?'#ff6a13':'#fff',weight:on?4:(h.fav?3:2),fillColor:DIFF[h.diff].c,fillOpacity:1}).addTo(mk);
+  m.bindTooltip(h.n,{direction:'top',offset:[0,-8]});m.on('click',e=>{L.DomEvent.stopPropagation(e);pick(h);});}}
+// plusieurs départs proches à l'écran : on propose de choisir
+function pick(h){const p0=map.latLngToContainerPoint(h.s.ll);
+ const near=D.filter(x=>visible(x)&&map.latLngToContainerPoint(x.s.ll).distanceTo(p0)<26);
+ if(near.length<2){select(h.id,false);return;}
+ near.sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||DIFF[a.diff].k-DIFF[b.diff].k);
+ const div=document.createElement('div');div.innerHTML='<b>Plusieurs départs ici :</b>'+near.map(x=>`<button type="button" data-id="${x.id}" style="display:flex;align-items:center;gap:8px;width:100%;min-height:40px;margin-top:6px;padding:4px 8px;border:1px solid #d5e0db;border-radius:8px;background:#fff;color:#10201b;font:600 14px Barlow,sans-serif;text-align:left;cursor:pointer"><i class="dot" style="background:${DIFF[x.diff].c}"></i>${x.fav?'★ ':''}${esc(x.n)}</button>`).join('');
+ div.querySelectorAll('button').forEach(b=>b.onclick=()=>{map.closePopup();select(b.dataset.id,false);});
+ L.popup({maxWidth:280}).setLatLng(h.s.ll).setContent(div).openOn(map);}
 function sel(){return D.find(h=>h.id===st.sel);}
 
 async function getJson(u,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||20000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json();}finally{clearTimeout(t);}}
