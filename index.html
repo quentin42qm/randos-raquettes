@@ -36,10 +36,17 @@ h1{font-size:clamp(28px,6vw,42px)}h2{font-size:26px}h3{font-size:20px;margin:18p
 .wrap{max-width:1100px;margin:0 auto}
 .head{background:var(--firbg);color:#fff;padding-bottom:14px;padding-top:max(clamp(16px,3vw,36px),env(safe-area-inset-top))}
 body{padding-bottom:env(safe-area-inset-bottom)}
-.head p{margin:6px 0 0;color:#d6ebe2;max-width:64ch}
-.filters{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;align-items:center}
-.fg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.fg>span{font-size:13px;color:#cfe5db;margin-right:2px}
+.head h1 small{display:block;font:500 16px/1.3 Barlow,sans-serif;color:#d6ebe2;margin-top:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.nb[hidden]{display:none}
+.nb{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--or);color:#fff;font-size:13px}
+.fg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:16px}
+.fg>span{flex-basis:100%;font-size:13px;color:#cfe5db}
+dialog.sheet{top:auto;bottom:0;left:0;right:0;margin:0 auto;width:100%;max-width:640px;max-height:85vh;overflow:auto;border:0;border-radius:16px 16px 0 0;background:var(--firbg);color:#fff;padding:16px max(4vw,16px) calc(16px + env(safe-area-inset-bottom))}
+dialog.sheet::backdrop{background:rgba(0,0,0,.5)}
+.shead{display:flex;justify-content:space-between;align-items:center}
+.shead button{border:0;background:none;color:#fff;font-size:22px;min-width:44px;min-height:44px;cursor:pointer}
+.sfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:22px;position:sticky;bottom:-16px;background:var(--firbg);padding:10px 0}
 .chip{min-height:40px;padding:0 12px;border-radius:20px;border:2px solid rgba(255,255,255,.45);background:none;color:#fff;font:600 14px Barlow,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .chip.on{background:#fff;color:#1f4d3d;border-color:#fff}
 .chip:focus-visible,.card:focus-visible,.btn:focus-visible{outline:3px solid var(--or);outline-offset:2px}
@@ -82,9 +89,16 @@ ul.tips{margin:0;padding-left:20px}ul.tips li{margin-bottom:7px}
 .btn.ghost{background:none;border:2px solid var(--fir);color:var(--fir)}
 .btn[disabled]{opacity:.45;cursor:default}
 .note{font-size:14px;color:var(--mute)}
+.sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.sum div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.sum span{display:block;font-size:13px;color:var(--mute)}.sum b{font-size:16px}
+details.acc{border-top:1px solid var(--line)}details.acc:first-of-type{margin-top:18px}
+details.acc>summary{cursor:pointer;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;font:700 20px/1.1 "Barlow Condensed",sans-serif;list-style:none}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::after{content:"+";font:400 26px Barlow,sans-serif;color:var(--mute)}details.acc[open]>summary::after{content:"–"}
+details.acc[open]{padding-bottom:14px}
 .pinlbl{background:var(--or);color:#fff;border:2px solid #fff;border-radius:14px;padding:2px 9px;font:700 14px/1.3 "Barlow Condensed",sans-serif;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.35)}
-.bera{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:12px;padding:8px 12px;border-radius:10px;background:rgba(255,106,19,.16);border:1px solid rgba(255,106,19,.55);font-size:14px;color:#fff}
-.bera a{color:#fff;font-weight:600}
+.bera{display:block;margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(255,106,19,.16);border:1px solid rgba(255,106,19,.55);font:600 14px/1.4 Barlow,sans-serif;color:#fff;text-decoration:none}
 .wxp{white-space:nowrap}
 .wx{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:6px}
 .wx button{border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:6px 2px;font:14px/1.25 Barlow,sans-serif;cursor:pointer;text-align:center}
@@ -119,32 +133,36 @@ form.log .full{grid-column:1/-1}
 <body>
 
 <header class="band head"><div class="wrap">
-<h1>Randos raquettes à moins d'une heure du Rosay</h1>
-<p>Touche une pastille sur la carte ou une fiche dans la liste : tu obtiens le tracé, les temps en raquettes, la route en voiture et tout ce qu'il faut pour préparer la sortie.</p>
-<div class="filters">
- <div class="fg" id="fDiff"><span>Difficulté</span>
-  <button class="chip on" data-v="Facile"><i class="dot" style="background:var(--easy)"></i>Facile</button>
-  <button class="chip on" data-v="Modéré"><i class="dot" style="background:var(--mod)"></i>Modéré</button>
-  <button class="chip on" data-v="Difficile"><i class="dot" style="background:var(--hard)"></i>Difficile</button></div>
- <div class="fg" id="fTraf"><span>Fréquentation</span>
-  <button class="chip on" data-v="light">Tranquille</button>
-  <button class="chip on" data-v="moderate">Modérée</button>
-  <button class="chip on" data-v="heavy">Fréquentée</button>
-  <button class="chip on" data-v="na">Non mesurée</button></div>
- <div class="fg"><span>Route</span><button class="chip on" id="f60">≤ 1 h</button></div>
- <div class="fg"><span>Marche</span>
-  <select class="chip" id="fDur"><option value="99">Toutes durées</option><option value="2">≤ 2 h</option><option value="3">≤ 3 h</option><option value="4">≤ 4 h</option><option value="5">≤ 5 h</option></select>
-  <select class="chip" id="fUp"><option value="9999">Tout dénivelé</option><option value="300">≤ +300 m</option><option value="500">≤ +500 m</option><option value="800">≤ +800 m</option></select></div>
- <div class="fg"><span>Mes filtres</span>
-  <button class="chip" id="fDog">🐕 Avec Louki</button>
-  <button class="chip" id="fFav">♥ Coups de cœur</button>
-  <button class="chip" id="fTodo">Pas encore faites</button></div>
- <div class="fg"><span>Météo du</span><select class="chip" id="fDay"></select></div>
- <div class="fg"><span>Trier par</span>
-  <select class="chip" id="sort"><option value="calm">Plus tranquille d'abord</option><option value="drive">Plus proche en voiture</option><option value="diff">Plus facile d'abord</option><option value="time">Plus courte d'abord</option><option value="wx">Meilleure météo d'abord</option></select></div>
+<h1>Randos raquettes<small>À moins d'une heure du chalet du Rosay</small></h1>
+<div class="bar">
+ <button class="chip on" id="bFilt" type="button">Filtres <span class="nb" id="nFilt" hidden></span></button>
+ <select class="chip" id="fDay" aria-label="Jour de la météo"></select>
+ <select class="chip" id="sort" aria-label="Trier par"><option value="calm">↕ Plus tranquilles</option><option value="drive">↕ Plus proches</option><option value="diff">↕ Plus faciles</option><option value="time">↕ Plus courtes</option><option value="wx">↕ Meilleure météo</option></select>
 </div>
-<div class="bera">⚠️ <span>Avant chaque sortie : bulletin d'avalanche (BERA) de Météo-France, massif <b>Aravis</b> pour la plupart de ces randos.</span><a href="https://meteofrance.com/meteo-montagne/alpes-du-nord/risques-avalanche" target="_blank" rel="noopener">Ouvrir le BERA →</a></div>
+<a class="bera" href="https://meteofrance.com/meteo-montagne/alpes-du-nord/risques-avalanche" target="_blank" rel="noopener">⚠️ Avalanche : lis le BERA avant chaque sortie →</a>
 </div></header>
+
+<dialog class="sheet" id="filt" aria-label="Filtres">
+<div class="shead"><h2>Filtres</h2><button type="button" id="fClose" aria-label="Fermer">✕</button></div>
+<div class="fg" id="fDiff"><span>Difficulté</span>
+ <button type="button" class="chip on" data-v="Facile"><i class="dot" style="background:var(--easy)"></i>Facile</button>
+ <button type="button" class="chip on" data-v="Modéré"><i class="dot" style="background:var(--mod)"></i>Modéré</button>
+ <button type="button" class="chip on" data-v="Difficile"><i class="dot" style="background:var(--hard)"></i>Difficile</button></div>
+<div class="fg"><span>Mes filtres</span>
+ <button type="button" class="chip" id="fDog">🐕 Avec Louki</button>
+ <button type="button" class="chip" id="fFav">♥ Coups de cœur</button>
+ <button type="button" class="chip" id="fTodo">Pas encore faites</button></div>
+<div class="fg"><span>Marche et route</span>
+ <select class="chip" id="fDur"><option value="99">Toutes durées</option><option value="2">≤ 2 h de marche</option><option value="3">≤ 3 h de marche</option><option value="4">≤ 4 h de marche</option><option value="5">≤ 5 h de marche</option></select>
+ <select class="chip" id="fUp"><option value="9999">Tout dénivelé</option><option value="300">≤ +300 m</option><option value="500">≤ +500 m</option><option value="800">≤ +800 m</option></select>
+ <button type="button" class="chip on" id="f60">🚗 ≤ 1 h de route</button></div>
+<div class="fg" id="fTraf"><span>Fréquentation</span>
+ <button type="button" class="chip on" data-v="light">Tranquille</button>
+ <button type="button" class="chip on" data-v="moderate">Modérée</button>
+ <button type="button" class="chip on" data-v="heavy">Fréquentée</button>
+ <button type="button" class="chip on" data-v="na">Non mesurée</button></div>
+<div class="sfoot"><button type="button" class="chip" id="fReset">Tout réinitialiser</button><button type="button" class="chip on" id="fGo">Voir les sorties</button></div>
+</dialog>
 
 <section class="mapwrap">
 <div id="map"></div>
@@ -285,7 +303,9 @@ function sorted(){const arr=D.filter(visible),dm=h=>h.noCar?0:(drive[h.id]?drive
   wx:(a,b)=>wxScore(wxDay(a))-wxScore(wxDay(b))||(TRAF[a.tr].n||2.5)-(TRAF[b.tr].n||2.5)}[st.sort];
  return arr.sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||by(a,b));}
 function wxPill(h){const w=wxDay(h);if(!w)return '';const [e]=wmo(w.code);return `<span class="wxp" title="${wmo(w.code)[1]} au point haut">${e} ${Math.round(w.tmin)}/${Math.round(w.tmax)}°${w.snow>=1?' · ❄️ '+Math.round(w.snow)+' cm':''}</span>`;}
-function renderList(){const arr=sorted();
+function nFilt(){return [st.diff.size<3,st.traf.size<4,!st.max60,st.dur<99,st.upMax<9999,st.dog,st.fav,st.todo].filter(Boolean).length;}
+function renderList(){const arr=sorted(),n=nFilt();
+ $('nFilt').textContent=n;$('nFilt').hidden=!n;$('fGo').textContent=arr.length?'Voir '+arr.length+' sortie'+(arr.length>1?'s':''):'Aucune sortie';
  $('count').textContent=arr.length+' sortie'+(arr.length>1?'s':'')+' affichée'+(arr.length>1?'s':'');
  $('list').innerHTML=arr.map(h=>{const s=stats(h),d=drive[h.id],c=car(h.id);
   return `<button type="button" class="card${st.sel===h.id?' on':''}" data-id="${h.id}"><span class="bar" style="background:${DIFF[h.diff].c}"></span><span>
@@ -362,19 +382,26 @@ function renderDetail(h,msg){const s=stats(h),d=drive[h.id],t=trace[h.id];
  const gm=`https://www.google.com/maps/dir/?api=1&destination=${h.s.ll.join(',')}&travelmode=driving`;
  const kit=['Raquettes, bâtons avec rondelles neige, chaussures montantes imperméables','Vêtements chauds en couches, gants et bonnet de rechange, lunettes de soleil, crème solaire','Thermos boisson chaude, en-cas, eau','Téléphone chargé + batterie, GPX chargé hors-ligne, frontale (nuit vers 17 h en décembre)','Petite trousse de secours et couverture de survie'];
  if(h.diff==='Difficile')kit.push('En terrain de montagne raide : DVA, pelle et sonde (et savoir s\'en servir), ou renoncer si le risque d\'avalanche est marqué');
- $('dIn').innerHTML=`<div class="dhead"><button type="button" class="fav" id="bFav" aria-label="Coup de cœur">♡</button><h2>${esc(h.n)}</h2><span class="badge" style="background:${DIFF[h.diff].c}">${h.diff}</span>${ppl(h.tr)}<span class="note">${TRAF[h.tr].l}</span></div>
- <p class="note" style="margin:4px 0 0">${esc(h.m)} · ${esc(h.type)}</p>
+ const op=$('dIn').dataset.id===h.id?[...$('dIn').querySelectorAll('details.acc')].map(x=>x.open):[];$('dIn').dataset.id=h.id;
+ const c0=car(h.id),dep=s.t?depart(s.t.a*1.2+(d?d.min*2/60:0)):null;
+ $('dIn').innerHTML=`<div class="dhead"><button type="button" class="fav" id="bFav" aria-label="Coup de cœur">♡</button><h2>${esc(h.n)}</h2><span class="badge" style="background:${DIFF[h.diff].c}">${h.diff}</span></div>
+ <p class="note" style="margin:4px 0 0">${esc(h.m)} · ${esc(h.type)}${{light:' · peu fréquentée',moderate:' · fréquentation modérée',heavy:' · très fréquentée'}[h.tr]||''}</p>
  <div class="kpis">
-  <div><b>${s.km!=null?s.km.toFixed(1).replace('.',',')+' km':'…'}</b><span>total ${h.len==null?'(calculé A/R)':''}</span></div>
-  <div><b>${s.up!=null?'+'+Math.round(s.up)+' m':'…'}</b><span>dénivelé positif${s.est?' (estim.)':''}</span></div>
-  <div><b>${s.t?fmtH(s.t.a)+' – '+fmtH(s.t.b):'…'}</b><span>marche en raquettes, hors pauses</span></div>
-  <div><b>${h.noCar?'à pied':d?fmtMin(d.min):'…'}</b><span>${h.noCar?'départ du chalet':d?'route depuis le Rosay · '+d.km.toFixed(0)+' km':'route depuis le Rosay'}</span></div>
+  <div><b>${s.km!=null?s.km.toFixed(1).replace('.',',')+' km':'…'}</b><span>distance${h.len==null?' (A/R calculé)':''}</span></div>
+  <div><b>${s.up!=null?'+'+Math.round(s.up)+' m':'…'}</b><span>dénivelé${s.est?' (estim.)':''}</span></div>
+  <div><b>${s.t?fmtH(s.t.a):'…'}</b><span>de marche</span></div>
+  <div><b>${h.noCar?'à pied':d?fmtMin(d.min):'…'}</b><span>${h.noCar?'départ du chalet':'de route'}</span></div>
  </div>
- ${h.alpine||h.diff==='Difficile'?`<div class="warnbox"><b>Itinéraire de montagne en hiver.</b> Non balisé raquettes. Consulte le bulletin d'avalanche (BERA) du massif la veille, évite après de fortes chutes de neige ou par redoux, et renonce si tu as un doute.</div>`:''}
- <div class="warnbox" style="border-left-color:var(--or)"><b>Avalanche :</b> ${h.mf?'bulletin du massif <b>'+h.mf+'</b>':'choisis le massif sur la carte du BERA'}${h.alt?' · point haut ≈ '+h.alt+' m':''}. <a href="${BERA}" target="_blank" rel="noopener" style="color:var(--fir);font-weight:600">Ouvrir le BERA Météo-France →</a><br><span class="note">Risque 1–2 : sortie possible en restant sur l'itinéraire. Risque 3 et plus : uniquement les sorties faciles en forêt ou en fond de vallée.</span></div>
- <h3>Météo au point haut${h.alt?' ('+h.alt+' m)':''}</h3><div id="dWx"><p class="note">Chargement de la météo…</p></div>
- <div class="cols" style="margin-top:6px"><div>
-  <h3>Temps en raquettes</h3>
+ <div class="sum"><div id="dSumWx"><span>Météo</span><b>…</b></div><div><span>Départ conseillé du chalet</span><b>${dep||'…'}</b></div></div>
+ ${h.alpine||h.diff==='Difficile'?`<div class="warnbox"><b>Itinéraire de montagne en hiver.</b> Lis le BERA la veille et renonce au moindre doute.</div>`:''}
+ <div id="dAl"></div>
+ <div class="btns">${h.noCar?'':`<a class="btn" href="${gm}">🚗 Y aller</a>`}<button class="btn ghost" id="bGpx" ${t?'':'disabled'}>GPX</button><button class="btn ghost" id="bZoom">Voir sur la carte</button></div>
+ <details class="acc"><summary>Météo 7 jours${h.alt?' au point haut ('+h.alt+' m)':''}</summary><div id="dWx"><p class="note">Chargement de la météo…</p></div></details>
+ <details class="acc"><summary>Avalanche · bon à savoir · Louki</summary>
+  <div class="warnbox" style="border-left-color:var(--or);margin-top:0"><b>Avalanche :</b> ${h.mf?'bulletin du massif <b>'+h.mf+'</b>':'choisis le massif sur la carte du BERA'}${h.alt?' · point haut ≈ '+h.alt+' m':''}. <a href="${BERA}" target="_blank" rel="noopener" style="color:var(--fir);font-weight:600">Ouvrir le BERA Météo-France →</a><br><span class="note">Risque 1–2 : sortie possible en restant sur l'itinéraire. Risque 3 et plus : uniquement les sorties faciles en forêt ou en fond de vallée.</span></div>
+  ${h.alpine||h.diff==='Difficile'?`<p class="note">Non balisé raquettes. Évite après de fortes chutes de neige ou par redoux.</p>`:''}
+  <ul class="tips" style="margin-top:12px">${h.notes.map(x=>`<li>${esc(x)}</li>`).join('')}<li>${DOG[h.dog]?(h.dog==='na'?'Louki : pas d\'info chiens sur cette sortie, se renseigner avant.':'Louki : '+DOG[h.dog].l.toLowerCase()+' (AllTrails). Toujours en laisse près des troupeaux, des skieurs et sur les pistes damées.'):''}</li>${h.dogNote?`<li>${esc(h.dogNote)}</li>`:''}</ul></details>
+ <details class="acc"><summary>Temps détaillés et profil</summary>
   ${s.t?`<table class="times"><thead><tr><th></th><th>Neige tassée / trace faite</th><th>Neige fraîche, trace à faire</th></tr></thead><tbody>
    <tr><td>Marche</td><td>${fmtH(s.t.a)}</td><td>${fmtH(s.t.b)}</td></tr>
    <tr><td>+ pauses (≈ 20 %)</td><td>${fmtH(s.t.a*1.2)}</td><td>${fmtH(s.t.b*1.2)}</td></tr>
@@ -383,21 +410,13 @@ function renderDetail(h,msg){const s=stats(h),d=drive[h.id],t=trace[h.id];
    <p class="note">Base : 3 km/h, 300 m/h en montée et 600 m/h en descente en neige tassée ; 2 km/h, 200 m/h et 450 m/h en neige fraîche. Départ calculé pour être rentré au chalet avant 16 h 30.</p>`:'<p class="note">En attente du tracé pour calculer.</p>'}
   <h3>Profil départ → point clé</h3>
   <div class="prof"><svg id="profSvg"></svg></div>
-  <p class="note">${h.trace?(t&&t.z?'Altitudes '+(eleSrc[h.id]||'IGN')+' le long du tracé.':t?'Altitudes indisponibles pour le moment (réseau ?) : dénivelé et temps non calculés. Rouvre la fiche plus tard.':msg||'Chargement…'):'Pas de tracé dessiné pour cette boucle : voir AllTrails.'}</p>
- </div><div>
-  <h3>Bon à savoir</h3><ul class="tips">${h.notes.map(x=>`<li>${esc(x)}</li>`).join('')}<li>${DOG[h.dog]?(h.dog==='na'?'Louki : pas d\'info chiens sur cette sortie, se renseigner avant.':'Louki : '+DOG[h.dog].l.toLowerCase()+' (AllTrails). Toujours en laisse près des troupeaux, des skieurs et sur les pistes damées.'):''}</li>${h.dogNote?`<li>${esc(h.dogNote)}</li>`:''}</ul>
-  <h3>Dans le sac</h3><ul class="tips">${kit.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-  <div class="btns">
-   ${h.noCar?'':`<a class="btn" href="${gm}">Itinéraire voiture</a>`}
-   <a class="btn ghost" href="${h.url}">Fiche ${h.url.includes('alltrails')?'AllTrails':'office de tourisme'}</a>
-   <button class="btn ghost" id="bGpx" ${t?'':'disabled'}>GPX du tracé</button>
-   <button class="btn ghost" id="bZoom">Centrer la carte</button>
-   <button class="btn ghost" id="bOff" ${t&&map?'':'disabled'}>Préparer hors-ligne</button>
-  </div>
-  <p class="note" id="offNote">Hors-ligne : « Préparer hors-ligne » télécharge la carte autour du tracé (zooms 12 à 16) dans l'appli installée ; le tracé, la météo et les temps déjà chargés restent aussi disponibles sans réseau. Garde le GPX dans une appli GPS en secours (Organic Maps, gratuite).</p>
-  <p class="note">Départ : ${esc(h.s.n)} (${h.s.ll[0].toFixed(5)}, ${h.s.ll[1].toFixed(5)}).${h.o?' Point clé : '+esc(h.o.n)+'.':''}</p>
- </div></div>
- <h3>Mon carnet pour cette sortie</h3>
+  <p class="note">${h.trace?(t&&t.z?'Altitudes '+(eleSrc[h.id]||'IGN')+' le long du tracé.':t?'Altitudes indisponibles pour le moment (réseau ?) : dénivelé et temps non calculés. Rouvre la fiche plus tard.':msg||'Chargement…'):'Pas de tracé dessiné pour cette boucle : voir AllTrails.'}</p></details>
+ <details class="acc"><summary>Dans le sac</summary><ul class="tips">${kit.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>
+ <details class="acc"><summary>Hors-ligne et fiche ${h.url.includes('alltrails')?'AllTrails':'office de tourisme'}</summary>
+  <div class="btns" style="margin-top:0"><a class="btn ghost" href="${h.url}">Fiche ${h.url.includes('alltrails')?'AllTrails':'office de tourisme'}</a><button class="btn ghost" id="bOff" ${t&&map?'':'disabled'}>Préparer hors-ligne</button></div>
+  <p class="note" id="offNote">« Préparer hors-ligne » télécharge la carte autour du tracé (zooms 12 à 16) dans l'appli installée ; le tracé, la météo et les temps déjà chargés restent aussi disponibles sans réseau. Garde le GPX dans une appli GPS en secours (Organic Maps, gratuite).</p>
+  <p class="note">Départ : ${esc(h.s.n)} (${h.s.ll[0].toFixed(5)}, ${h.s.ll[1].toFixed(5)}).${h.o?' Point clé : '+esc(h.o.n)+'.':''}</p></details>
+ <details class="acc"><summary><span>Mon carnet (<span id="dLogN">${c0.logs.length}</span>)</span></summary>
  <ul class="logs" id="dLogs"></ul>
  <form class="log" id="logF">
   <label>Date<input type="date" name="date" required value="${dayKey(0)}"></label>
@@ -406,7 +425,8 @@ function renderDetail(h,msg){const s=stats(h),d=drive[h.id],t=trace[h.id];
   <label>Note<select name="stars"><option value="5">★★★★★ Top</option><option value="4">★★★★ Très bien</option><option value="3">★★★ Bien</option><option value="2">★★ Bof</option><option value="1">★ À éviter</option></select></label>
   <label class="full">Impressions<textarea name="txt" rows="2" maxlength="600" placeholder="Monde croisé, état du parking, Louki, à refaire ?"></textarea></label>
   <button class="btn full" type="submit">Ajouter au carnet</button>
- </form>`;
+ </form></details>`;
+ $('dIn').querySelectorAll('details.acc').forEach((x,i)=>{if(op[i])x.open=true;});
  if(t&&t.z)drawProfile(t.z,t.step);
  $('bGpx').onclick=()=>dlGpx(h);$('bZoom').onclick=()=>{zoomTo(h);$('map').scrollIntoView({behavior:'smooth'});};$('bOff').onclick=()=>prefetch(h);
  $('bFav').onclick=()=>{const c=car(h.id);carSave(h.id,{fav:!c.fav,logs:c.logs});};
@@ -415,19 +435,20 @@ function renderDetail(h,msg){const s=stats(h),d=drive[h.id],t=trace[h.id];
   carSave(h.id,{fav:c.fav,logs:[...c.logs,entry].sort((a,b)=>a.date<b.date?1:-1).slice(0,50)});e.target.txt.value='';e.target.dur.value='';};
  detailCarnet(h);detailWx(h);}
 function detailCarnet(h){if(!$('bFav'))return;const c=car(h.id);$('bFav').textContent=c.fav?'♥':'♡';$('bFav').classList.toggle('on',c.fav);$('bFav').title=c.fav?'Retirer des coups de cœur':'Ajouter aux coups de cœur';
- $('dLogs').innerHTML=c.logs.length?c.logs.map(l=>`<li><span><b>${esc(fmtDate(l.date))}</b> · <span class="stars">${'★'.repeat(l.stars||0)}</span> · ${esc(l.cond)}${l.dur?' · '+esc(l.dur):''}${l.txt?'<br>'+esc(l.txt):''}</span><button class="x" data-k="${esc(l.k)}" type="button">Supprimer</button></li>`).join(''):'<li><span class="note">Pas encore faite. Ajoute-la au carnet après ta sortie.</span></li>';
+ $('dLogN').textContent=c.logs.length;$('dLogs').innerHTML=c.logs.length?c.logs.map(l=>`<li><span><b>${esc(fmtDate(l.date))}</b> · <span class="stars">${'★'.repeat(l.stars||0)}</span> · ${esc(l.cond)}${l.dur?' · '+esc(l.dur):''}${l.txt?'<br>'+esc(l.txt):''}</span><button class="x" data-k="${esc(l.k)}" type="button">Supprimer</button></li>`).join(''):'<li><span class="note">Pas encore faite. Ajoute-la au carnet après ta sortie.</span></li>';
  $('dLogs').querySelectorAll('.x').forEach(b=>b.onclick=()=>{const c=car(h.id);carSave(h.id,{fav:c.fav,logs:c.logs.filter(l=>l.k!==b.dataset.k)});});}
 function fmtDate(k){try{return kDate(k).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});}catch(e){return k;}}
 function detailWx(h){const el=$('dWx');if(!el)return;const w=WX[h.id];
- if(!w){el.innerHTML='<p class="note">Météo indisponible pour le moment (réseau ?).</p>';return;}
+ if(!w){el.innerHTML='<p class="note">Météo indisponible pour le moment (réseau ?).</p>';$('dSumWx').innerHTML='<span>Météo</span><b>Indisponible (réseau ?)</b>';$('dAl').innerHTML='';return;}
  const cur=wxDay(h)||w[0],i=w.indexOf(cur),snow3=w.slice(Math.max(0,i-2),i+1).reduce((a,x)=>a+(x.snow||0),0),al=[];
  if(cur.gust>=60)al.push('Rafales fortes ('+Math.round(cur.gust)+' km/h) : crêtes et sommets à éviter.');
  if(snow3>=30)al.push('≈ '+Math.round(snow3)+' cm de neige fraîche sur 3 jours : risque d\'avalanche en hausse, préfère une sortie facile en forêt.');
  if(cur.fz!=null&&h.alt&&cur.fz>h.alt+400&&cur.tmax>3)al.push('Redoux (0 °C vers '+Math.round(cur.fz/100)*100+' m) : neige lourde et coulées possibles l\'après-midi, pars tôt.');
  if(cur.code>=45&&cur.code<=48)al.push('Brouillard : orientation difficile sur les plateaux, GPX indispensable.');
+ $('dSumWx').innerHTML=`<span>📅 ${esc(dayLbl(cur.date))}</span><b>${wmo(cur.code)[0]} ${wmo(cur.code)[1]} · ${Math.round(cur.tmin)}/${Math.round(cur.tmax)} °C</b>`;
+ $('dAl').innerHTML=al.map(a=>`<div class="warnbox">${esc(a)}</div>`).join('');
  el.innerHTML=`<div class="wx">${w.map(x=>{const [e]=wmo(x.code),good=wxScore(x)<=1;return `<button type="button" data-d="${x.date}" class="${x.date===cur.date?'on':''} ${good?'good':''}" title="${wmo(x.code)[1]}"><small>${esc(dayShort(x.date))}</small><span class="e">${e}</span>${Math.round(x.tmin)}/${Math.round(x.tmax)}°${x.snow>=1?'<small>❄️ '+Math.round(x.snow)+' cm</small>':'<small>&nbsp;</small>'}</button>`;}).join('')}</div>
  <p style="margin:8px 0 0"><b>${esc(dayLbl(cur.date))}</b> : ${wmo(cur.code)[1].toLowerCase()}, ${Math.round(cur.tmin)} à ${Math.round(cur.tmax)} °C, vent ${Math.round(cur.wind)} km/h (rafales ${Math.round(cur.gust)}), neige fraîche ${Math.round(cur.snow||0)} cm${cur.fz!=null?', 0 °C vers '+(Math.round(cur.fz/100)*100).toLocaleString('fr-FR')+' m':''}${cur.sd!=null?', neige au sol ≈ '+Math.round(cur.sd*100)+' cm (estimation)':''}.</p>
- ${al.map(a=>`<div class="warnbox">${esc(a)}</div>`).join('')}
  <p class="note">Liseré vert = journée favorable (beau temps, peu de vent). ${wxAt?'Prévisions du '+esc(new Date(wxAt).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'.':''}</p>`;
  el.querySelectorAll('button[data-d]').forEach(b=>b.onclick=()=>{const k=[0,1,2,3,4,5,6].find(n=>dayKey(n)===b.dataset.d);if(k==null)return;st.day=k;$('fDay').value=k;renderList();detailWx(h);});}
 function depart(hours){const back=16.5*60,m=Math.round((back-hours*60)/15)*15;if(m<7*60)return 'trop long pour la journée';return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0');}
@@ -484,7 +505,14 @@ $('sort').onchange=e=>{st.sort=e.target.value;renderList();};
 $('fDur').onchange=e=>{st.dur=+e.target.value;renderList();};
 $('fUp').onchange=e=>{st.upMax=+e.target.value;renderList();};
 for(const [b,k] of [['fDog','dog'],['fFav','fav'],['fTodo','todo']])$(b).onclick=()=>{st[k]=!st[k];$(b).classList.toggle('on',st[k]);renderList();};
-$('fDay').innerHTML=[0,1,2,3,4,5,6].map(i=>`<option value="${i}">${esc(dayLbl(dayKey(i)))}</option>`).join('');
+$('fDay').innerHTML=[0,1,2,3,4,5,6].map(i=>`<option value="${i}">📅 ${esc(dayLbl(dayKey(i)))}</option>`).join('');
+// panneau des filtres
+const sheet=$('filt');
+$('bFilt').onclick=()=>sheet.showModal();$('fClose').onclick=$('fGo').onclick=()=>sheet.close();
+sheet.onclick=e=>{const r=sheet.getBoundingClientRect();if(e.target===sheet&&(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right))sheet.close();};
+$('fReset').onclick=()=>{Object.assign(st,{diff:new Set(['Facile','Modéré','Difficile']),traf:new Set(['light','moderate','heavy','na']),max60:true,dur:99,upMax:9999,dog:false,fav:false,todo:false});
+ document.querySelectorAll('#fDiff .chip,#fTraf .chip,#f60').forEach(b=>b.classList.add('on'));['fDog','fFav','fTodo'].forEach(b=>$(b).classList.remove('on'));
+ $('fDur').value='99';$('fUp').value='9999';renderList();};
 $('fDay').onchange=e=>{st.day=+e.target.value;renderList();const h=sel();if(h)detailWx(h);};
 
 // météo : une seule requête Open-Meteo pour toutes les sorties, au point haut
@@ -496,7 +524,7 @@ async function loadWeather(){const P=D.map(h=>({ll:(h.o||h.s).ll,el:h.alt||1300}
    return {date:t,code:d.weather_code[k],tmin:d.temperature_2m_min[k],tmax:d.temperature_2m_max[k],snow:d.snowfall_sum[k],wind:d.wind_speed_10m_max[k],gust:d.wind_gusts_10m_max[k],
     fz:x>=0&&hr.freezing_level_height?hr.freezing_level_height[x]:null,sd:x>=0&&hr.snow_depth?hr.snow_depth[x]:null};});});
   wxAt=Date.now();try{localStorage.setItem('rr-wx',JSON.stringify({at:wxAt,d:WX}));}catch(e){}
-  $('wxNote').textContent='Météo à 7 jours au point haut de chaque sortie (Open-Meteo). Choisis le jour dans « Météo du » et trie par « Meilleure météo ».';}
+  $('wxNote').textContent='Météo à 7 jours au point haut de chaque sortie (Open-Meteo). Choisis le jour avec 📅 en haut et trie par « Meilleure météo ».';}
  catch(e){$('wxNote').textContent=wxAt?'Hors réseau : météo du '+new Date(wxAt).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' (peut être dépassée).':'Météo indisponible pour le moment (réseau ?).';}
  renderList();const h=sel();if(h)detailWx(h);}
 
