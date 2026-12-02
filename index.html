@@ -128,11 +128,11 @@ ul.tips{margin:0;padding-left:20px}ul.tips li{margin-bottom:7px}
 <script>
 {
 // DATA-START
-const HOME={n:'Chalets du Rosay',ll:[45.921079,6.4338456]};
+const HOME={n:'Chalet du Rosay',ll:[45.921079,6.4338456]};
 const AT=id=>`https://www.alltrails.com/fr/trail/${id}`;
 const D=[
- {id:'rosay-danay',n:'Tête du Danay depuis le chalet',m:'Aravis · Saint-Jean-de-Sixt',diff:'Modéré',tr:'na',len:null,up:null,type:'A/R',s:HOME,via:[{n:'Ferme du Danay',ll:[45.92257,6.4420475]}],o:{n:'Tête du Danay',ll:[45.922067,6.448342]},trace:true,url:AT(10723866),noCar:true,
-  notes:['Départ à pied depuis le chalet, pas de voiture.','Repas possible à la Ferme du Danay (refuge-restaurant), réservation au 06 67 96 75 07.','Balisage peint au sol, invisible sous la neige : avoir le GPX.']},
+ {id:'rosay-danay',fav:true,n:'Chalet du Rosay → Tête du Danay par la ferme',m:'Aravis · Saint-Jean-de-Sixt',diff:'Modéré',tr:'na',len:null,up:null,type:'A/R',s:HOME,via:[{n:'Ferme du Danay',ll:[45.92257,6.4420475]}],o:{n:'Tête du Danay',ll:[45.922067,6.448342]},trace:true,url:AT(10723866),noCar:true,
+  notes:['Départ à pied devant le chalet du Rosay, pas de voiture. Aller-retour par la Ferme du Danay.','Repas possible à la Ferme du Danay (refuge-restaurant), réservation au 06 67 96 75 07.','Balisage peint au sol, invisible sous la neige : avoir le GPX.']},
  {id:'bouchet',n:'Vallée du Bouchet (itinéraire raquettes n° 19)',m:'Aravis · Le Grand-Bornand',diff:'Facile',tr:'na',len:null,up:null,type:'A/R',s:{n:'Parking de la patinoire',ll:[45.940953,6.43148]},o:{n:'Fond de la vallée du Bouchet',ll:[45.9377,6.4555]},trace:true,url:'https://www.legrandbornand.com',
   notes:['Itinéraire balisé raquettes en fond de vallée, le long du Borne, au pied de la chaîne des Aravis.','Itinéraire officiel : ouvert selon l\'enneigement, se renseigner à l\'office de tourisme (04 50 02 78 00).','Ne pas marcher sur les pistes de ski de fond damées.']},
  {id:'gettiers',n:'Boucle des Gettiers (itinéraire raquettes n° 18)',m:'Aravis · Le Grand-Bornand, plateau du Rosay',diff:'Facile',tr:'na',len:1900,up:60,type:'Boucle',s:{n:'Arrivée télécabine du Rosay',ll:[45.959027,6.455951]},o:{n:'Les Gettiers (L\'Ancoly)',ll:[45.96409,6.459743]},trace:true,url:'https://www.legrandbornand.com',estUp:true,
@@ -207,12 +207,12 @@ function ppl(tr){const n=TRAF[tr].n;return n?`<span class="ppl" title="${TRAF[tr
 function visible(h){if(!st.diff.has(h.diff)||!st.traf.has(h.tr))return false;if(st.max60&&!h.noCar&&drive[h.id]&&drive[h.id].min>62)return false;return true;}
 function sorted(){const arr=D.filter(visible),dm=h=>h.noCar?0:(drive[h.id]?drive[h.id].min:999),tk=h=>{const s=stats(h);return s.t?s.t.a:99;};
  const by={calm:(a,b)=>(TRAF[a.tr].n||2.5)-(TRAF[b.tr].n||2.5)||dm(a)-dm(b),drive:(a,b)=>dm(a)-dm(b),diff:(a,b)=>DIFF[a.diff].k-DIFF[b.diff].k||dm(a)-dm(b),time:(a,b)=>tk(a)-tk(b)}[st.sort];
- return arr.sort(by);}
+ return arr.sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||by(a,b));}
 function renderList(){const arr=sorted();
  $('count').textContent=arr.length+' sortie'+(arr.length>1?'s':'')+' affichée'+(arr.length>1?'s':'');
  $('list').innerHTML=arr.map(h=>{const s=stats(h),d=drive[h.id];
   return `<button type="button" class="card${st.sel===h.id?' on':''}" data-id="${h.id}"><span class="bar" style="background:${DIFF[h.diff].c}"></span><span>
-  <b>${esc(h.n)}</b><span class="note">${esc(h.m)}</span>
+  <b>${h.fav?'★ ':''}${esc(h.n)}</b><span class="note">${esc(h.m)}</span>
   <span class="meta"><span class="badge" style="background:${DIFF[h.diff].c}">${h.diff}</span>${ppl(h.tr)}
   <span>${s.km!=null?s.km.toFixed(1).replace('.',',')+' km':'… km'}</span><span>${s.up!=null?'+'+Math.round(s.up)+' m':''}</span>
   <span>${s.t?'≈ '+fmtH(s.t.a):''}</span><span>${h.noCar?'à pied du chalet':d?'🚗 '+fmtMin(d.min):'🚗 …'}</span></span></span></button>`;}).join('')||'<p>Aucune sortie avec ces filtres.</p>';
@@ -247,7 +247,7 @@ async function computeDrives(){const todo=D.filter(h=>!h.noCar&&!drive[h.id]);le
  renderList();}
 
 async function getTrace(h){if(trace[h.id])return trace[h.id];
- const r=await ign([h.s,...(h.via||[]),h.o],'pedestrian');const len=lengthOf(r.ll);let z=null,step=0,up=null,rs=null;
+ const r=await ign([h.s,...(h.via||[]),h.o],'pedestrian');if(hav(h.s.ll,r.ll[0])>10)r.ll.unshift(h.s.ll);if(h.o&&hav(h.o.ll,r.ll[r.ll.length-1])>10)r.ll.push(h.o.ll);const len=lengthOf(r.ll);let z=null,step=0,up=null,rs=null;
  try{const s=resample(r.ll,Math.min(120,Math.max(40,Math.round(len/30))));z=await getEle(s.pts);step=s.step;rs=s.pts;up=0;for(let i=1;i<z.length;i++)if(z[i]>z[i-1])up+=z[i]-z[i-1];}catch(e){}
  return trace[h.id]={ll:r.ll,len,z,step,up,rs};}
 
@@ -332,7 +332,7 @@ else{
  plan.addTo(map);L.control.layers({'Plan IGN':plan,'Topo (courbes)':topo,'Photo aérienne':photo},null,{collapsed:true}).addTo(map);L.control.scale({imperial:false}).addTo(map);
  let ok=0,bad=0;for(const l of [plan,topo,photo]){l.on('tileload',()=>ok++);l.on('tileerror',()=>{bad++;if(!ok&&bad>=4)$('warn').classList.add('on');});}
  mk=L.layerGroup().addTo(map);lay=L.layerGroup().addTo(map);
- L.marker(HOME.ll,{icon:L.divIcon({className:'',html:'<div class="pinlbl">★ Rosay</div>',iconSize:null,iconAnchor:[30,12]})}).addTo(map);
+ L.marker(HOME.ll,{icon:L.divIcon({className:'',html:'<div class="pinlbl">★ Chalet du Rosay</div>',iconSize:null,iconAnchor:[62,12]})}).addTo(map);
  map.fitBounds(L.latLngBounds(D.map(h=>h.s.ll)).pad(0.05));
 }
 renderList();computeDrives();

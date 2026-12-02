@@ -1,6 +1,6 @@
 // Hors connexion : réseau d'abord, cache en secours.
 // Les fonds de carte et tracés déjà consultés restent disponibles sans réseau.
-const CACHE='raquettes-v1',TILES='raquettes-tuiles-v1',MAX_TILES=1500;
+const CACHE='raquettes-v2',TILES='raquettes-tuiles-v1',MAX_TILES=1500;
 const FILES=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-180.png','./icon-192.png','./icon-512.png',
  'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(FILES.map(f=>c.add(f).catch(()=>{})))));self.skipWaiting();});
