@@ -28,6 +28,9 @@ LAYOUT: filtres, carte, liste triable, fiche détaillée de la sortie sélection
 --fir:light-dark(#1f4d3d,#7fc0a2);--firbg:light-dark(#1f4d3d,#163a2e);--snow:light-dark(#f3f7f5,#13211c);
 --line:light-dark(#d5e0db,#25362f);--or:#ff6a13;--easy:#2e9d4f;--mod:#1a73e8;--hard:#d32f2f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@supports not (color:light-dark(#000,#fff)){
+ :root{--bg:#ffffff;--ink:#10201b;--mute:#4f625b;--fir:#1f4d3d;--firbg:#1f4d3d;--snow:#f3f7f5;--line:#d5e0db}
+ @media (prefers-color-scheme:dark){:root{--bg:#0d1714;--ink:#e8f0ec;--mute:#9fb3ab;--fir:#7fc0a2;--firbg:#163a2e;--snow:#13211c;--line:#25362f}}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
@@ -360,6 +363,7 @@ async function computeDrives(){const todo=D.filter(h=>!h.noCar&&!drive[h.id]);le
  await Promise.all([worker(),worker(),worker()]);
  try{localStorage.setItem('rr-drive',JSON.stringify(drive));}catch(e){}
  const miss=D.filter(h=>!h.noCar&&!drive[h.id]).length;
+ const hs=sel();if(hs)renderDetail(hs);
  $('driveNote').textContent=miss?`Temps de route indisponible pour ${miss} sortie(s) (réseau ?).`:'Temps de route en voiture calculés par l\'IGN depuis le Rosay (sans trafic ni neige : prévoir plus en hiver). Le filtre « ≤ 1 h » masque celles au-delà.';
  renderList();}
 
@@ -382,7 +386,7 @@ function renderDetail(h,msg){const s=stats(h),d=drive[h.id],t=trace[h.id];
  const gm=`https://www.google.com/maps/dir/?api=1&destination=${h.s.ll.join(',')}&travelmode=driving`;
  const kit=['Raquettes, bâtons avec rondelles neige, chaussures montantes imperméables','Vêtements chauds en couches, gants et bonnet de rechange, lunettes de soleil, crème solaire','Thermos boisson chaude, en-cas, eau','Téléphone chargé + batterie, GPX chargé hors-ligne, frontale (nuit vers 17 h en décembre)','Petite trousse de secours et couverture de survie'];
  if(h.diff==='Difficile')kit.push('En terrain de montagne raide : DVA, pelle et sonde (et savoir s\'en servir), ou renoncer si le risque d\'avalanche est marqué');
- const op=$('dIn').dataset.id===h.id?[...$('dIn').querySelectorAll('details.acc')].map(x=>x.open):[];$('dIn').dataset.id=h.id;
+ const same=$('dIn').dataset.id===h.id,op=same?[...$('dIn').querySelectorAll('details.acc')].map(x=>x.open):[],fv=same&&$('logF')?[...$('logF').elements].map(x=>x.value):null;$('dIn').dataset.id=h.id;
  const c0=car(h.id),dep=s.t?depart(s.t.a*1.2+(d?d.min*2/60:0)):null;
  $('dIn').innerHTML=`<div class="dhead"><button type="button" class="fav" id="bFav" aria-label="Coup de cœur">♡</button><h2>${esc(h.n)}</h2><span class="badge" style="background:${DIFF[h.diff].c}">${h.diff}</span></div>
  <p class="note" style="margin:4px 0 0">${esc(h.m)} · ${esc(h.type)}${{light:' · peu fréquentée',moderate:' · fréquentation modérée',heavy:' · très fréquentée'}[h.tr]||''}</p>
@@ -427,6 +431,7 @@ function renderDetail(h,msg){const s=stats(h),d=drive[h.id],t=trace[h.id];
   <button class="btn full" type="submit">Ajouter au carnet</button>
  </form></details>`;
  $('dIn').querySelectorAll('details.acc').forEach((x,i)=>{if(op[i])x.open=true;});
+ if(fv)[...$('logF').elements].forEach((x,i)=>{if(x.name&&fv[i]!=null)x.value=fv[i];});
  if(t&&t.z)drawProfile(t.z,t.step);
  $('bGpx').onclick=()=>dlGpx(h);$('bZoom').onclick=()=>{zoomTo(h);$('map').scrollIntoView({behavior:'smooth'});};$('bOff').onclick=()=>prefetch(h);
  $('bFav').onclick=()=>{const c=car(h.id);carSave(h.id,{fav:!c.fav,logs:c.logs});};
@@ -440,14 +445,17 @@ function detailCarnet(h){if(!$('bFav'))return;const c=car(h.id);$('bFav').textCo
 function fmtDate(k){try{return kDate(k).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});}catch(e){return k;}}
 function detailWx(h){const el=$('dWx');if(!el)return;const w=WX[h.id];
  if(!w){el.innerHTML='<p class="note">Météo indisponible pour le moment (réseau ?).</p>';$('dSumWx').innerHTML='<span>Météo</span><b>Indisponible (réseau ?)</b>';$('dAl').innerHTML='';return;}
- const cur=wxDay(h)||w[0],i=w.indexOf(cur),snow3=w.slice(Math.max(0,i-2),i+1).reduce((a,x)=>a+(x.snow||0),0),al=[];
+ const cur=wxDay(h),today=dayKey(0),shown=w.filter(x=>x.date>=today);
+ if(!cur){$('dSumWx').innerHTML=`<span>📅 ${esc(dayLbl(dayKey(st.day)))}</span><b>Pas de prévision (réseau ?)</b>`;$('dAl').innerHTML='';
+  el.innerHTML='<p class="note">Pas de prévision enregistrée pour ce jour. Ouvre l\'appli avec du réseau pour la mettre à jour.</p>';return;}
+ const i=w.indexOf(cur),snow3=w.slice(Math.max(0,i-2),i+1).reduce((a,x)=>a+(x.snow||0),0),al=[];
  if(cur.gust>=60)al.push('Rafales fortes ('+Math.round(cur.gust)+' km/h) : crêtes et sommets à éviter.');
  if(snow3>=30)al.push('≈ '+Math.round(snow3)+' cm de neige fraîche sur 3 jours : risque d\'avalanche en hausse, préfère une sortie facile en forêt.');
  if(cur.fz!=null&&h.alt&&cur.fz>h.alt+400&&cur.tmax>3)al.push('Redoux (0 °C vers '+Math.round(cur.fz/100)*100+' m) : neige lourde et coulées possibles l\'après-midi, pars tôt.');
  if(cur.code>=45&&cur.code<=48)al.push('Brouillard : orientation difficile sur les plateaux, GPX indispensable.');
  $('dSumWx').innerHTML=`<span>📅 ${esc(dayLbl(cur.date))}</span><b>${wmo(cur.code)[0]} ${wmo(cur.code)[1]} · ${Math.round(cur.tmin)}/${Math.round(cur.tmax)} °C</b>`;
  $('dAl').innerHTML=al.map(a=>`<div class="warnbox">${esc(a)}</div>`).join('');
- el.innerHTML=`<div class="wx">${w.map(x=>{const [e]=wmo(x.code),good=wxScore(x)<=1;return `<button type="button" data-d="${x.date}" class="${x.date===cur.date?'on':''} ${good?'good':''}" title="${wmo(x.code)[1]}"><small>${esc(dayShort(x.date))}</small><span class="e">${e}</span>${Math.round(x.tmin)}/${Math.round(x.tmax)}°${x.snow>=1?'<small>❄️ '+Math.round(x.snow)+' cm</small>':'<small>&nbsp;</small>'}</button>`;}).join('')}</div>
+ el.innerHTML=`<div class="wx">${shown.map(x=>{const [e]=wmo(x.code),good=wxScore(x)<=1;return `<button type="button" data-d="${x.date}" class="${x.date===cur.date?'on':''} ${good?'good':''}" title="${wmo(x.code)[1]}"><small>${esc(dayShort(x.date))}</small><span class="e">${e}</span>${Math.round(x.tmin)}/${Math.round(x.tmax)}°${x.snow>=1?'<small>❄️ '+Math.round(x.snow)+' cm</small>':'<small>&nbsp;</small>'}</button>`;}).join('')}</div>
  <p style="margin:8px 0 0"><b>${esc(dayLbl(cur.date))}</b> : ${wmo(cur.code)[1].toLowerCase()}, ${Math.round(cur.tmin)} à ${Math.round(cur.tmax)} °C, vent ${Math.round(cur.wind)} km/h (rafales ${Math.round(cur.gust)}), neige fraîche ${Math.round(cur.snow||0)} cm${cur.fz!=null?', 0 °C vers '+(Math.round(cur.fz/100)*100).toLocaleString('fr-FR')+' m':''}${cur.sd!=null?', neige au sol ≈ '+Math.round(cur.sd*100)+' cm (estimation)':''}.</p>
  <p class="note">Liseré vert = journée favorable (beau temps, peu de vent). ${wxAt?'Prévisions du '+esc(new Date(wxAt).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'.':''}</p>`;
  el.querySelectorAll('button[data-d]').forEach(b=>b.onclick=()=>{const k=[0,1,2,3,4,5,6].find(n=>dayKey(n)===b.dataset.d);if(k==null)return;st.day=k;$('fDay').value=k;renderList();detailWx(h);});}
@@ -457,7 +465,7 @@ function dlGpx(h){const t=trace[h.id];if(!t)return;const pts=t.rs||t.ll,z=t.rs?t
  const trk=pts.map((p,i)=>`<trkpt lat="${p[0].toFixed(6)}" lon="${p[1].toFixed(6)}">${z?`<ele>${Math.round(z[i])}</ele>`:''}</trkpt>`).join('\n');
  const wpt=[h.s,...(h.via||[]),h.o].filter(Boolean).map(p=>`<wpt lat="${p.ll[0]}" lon="${p.ll[1]}"><name>${esc(p.n)}</name></wpt>`).join('\n');
  const x=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Claude" xmlns="http://www.topografix.com/GPX/1/1">\n${wpt}\n<trk><name>${esc(h.n)} (indicatif)</name><trkseg>\n${trk}\n</trkseg></trk>\n</gpx>\n`;
- try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'application/gpx+xml'}));a.download=h.id+'.gpx';document.body.appendChild(a);a.click();a.remove();}catch(e){}}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'application/gpx+xml'}));a.download=h.id+'.gpx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);}catch(e){}}
 // carte hors-ligne : charge les tuiles autour du tracé ; le service worker (sw.js) les garde en cache
 let baseUrl=null;
 function prefetch(h){const t=trace[h.id];if(!t||!baseUrl)return;const b=L.latLngBounds(t.ll).pad(0.15),urls=[];
@@ -465,7 +473,7 @@ function prefetch(h){const t=trace[h.id];if(!t||!baseUrl)return;const b=L.latLng
  for(let z=12;z<=16;z++){for(let x=tx(b.getWest(),z);x<=tx(b.getEast(),z);x++)for(let y=ty(b.getNorth(),z);y<=ty(b.getSouth(),z);y++)urls.push(baseUrl.replace('{z}',z).replace('{x}',x).replace('{y}',y));}
  const list=urls.slice(0,600),total=list.length;let done=0,bad=0;$('bOff').disabled=true;
  const next=()=>{if(!list.length){if(done===total){$('offNote').textContent=`Carte prête hors-ligne : ${done-bad} morceaux de carte enregistrés${bad?' ('+bad+' en échec, réessaie avec du réseau)':''}. Ouvre l'appli installée sur l'écran d'accueil pour l'utiliser sans réseau. Garde aussi le GPX dans Organic Maps en secours.`;$('bOff').disabled=false;}return;}
-  const u=list.shift(),im=new Image();im.onload=()=>{done++;tick();};im.onerror=()=>{done++;bad++;tick();};im.src=u;};
+  const u=list.shift(),im=new Image();if(u.includes('data.geopf.fr'))im.crossOrigin='anonymous';im.onload=()=>{done++;tick();};im.onerror=()=>{done++;bad++;tick();};im.src=u;};
  const tick=()=>{if(done%20===0)$('offNote').textContent=`Préparation hors-ligne… ${done}/${done+list.length}`;next();};
  for(let i=0;i<6;i++)next();}
 // géolocalisation
@@ -505,7 +513,12 @@ $('sort').onchange=e=>{st.sort=e.target.value;renderList();};
 $('fDur').onchange=e=>{st.dur=+e.target.value;renderList();};
 $('fUp').onchange=e=>{st.upMax=+e.target.value;renderList();};
 for(const [b,k] of [['fDog','dog'],['fFav','fav'],['fTodo','todo']])$(b).onclick=()=>{st[k]=!st[k];$(b).classList.toggle('on',st[k]);renderList();};
-$('fDay').innerHTML=[0,1,2,3,4,5,6].map(i=>`<option value="${i}">📅 ${esc(dayLbl(dayKey(i)))}</option>`).join('');
+let daysFor=null;
+function fillDays(){daysFor=dayKey(0);$('fDay').innerHTML=[0,1,2,3,4,5,6].map(i=>`<option value="${i}">📅 ${esc(dayLbl(dayKey(i)))}</option>`).join('');$('fDay').value=st.day;}
+fillDays();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;
+ const newDay=daysFor!==dayKey(0);if(newDay){st.day=0;fillDays();renderList();const h=sel();if(h)detailWx(h);}
+ if(newDay||!wxAt||Date.now()-wxAt>3*3600e3)loadWeather();});
 // panneau des filtres
 const sheet=$('filt');
 $('bFilt').onclick=()=>sheet.showModal();$('fClose').onclick=$('fGo').onclick=()=>sheet.close();
@@ -544,9 +557,9 @@ function renderCarnet(){renderList();const h=sel();if(h)detailCarnet(h);
 if(typeof L==='undefined'){$('warn').classList.add('on');}
 else{
  map=L.map('map').setView([45.95,6.45],10);
- const ignT=(layer,fmt,max)=>L.tileLayer(`https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${layer}&STYLE=normal&TILEMATRIXSET=PM&FORMAT=${fmt}&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}`,{maxZoom:19,maxNativeZoom:max,attribution:'© IGN'});
+ const ignT=(layer,fmt,max)=>L.tileLayer(`https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${layer}&STYLE=normal&TILEMATRIXSET=PM&FORMAT=${fmt}&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}`,{maxZoom:19,maxNativeZoom:max,attribution:'© IGN',crossOrigin:'anonymous'});
  const plan=ignT('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2','image/png',18),photo=ignT('ORTHOIMAGERY.ORTHOPHOTOS','image/jpeg',19);
- const topo=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:19,maxNativeZoom:17,attribution:'© OpenTopoMap, © OpenStreetMap'});
+ const topo=L.tileLayer('https://a.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:19,maxNativeZoom:17,attribution:'© OpenTopoMap, © OpenStreetMap'});
  const ignU=(l,f)=>`https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${l}&STYLE=normal&TILEMATRIXSET=PM&FORMAT=${f}&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}`;
  const URLS=new Map([[plan,ignU('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2','image/png')],[photo,ignU('ORTHOIMAGERY.ORTHOPHOTOS','image/jpeg')],[topo,'https://a.tile.opentopomap.org/{z}/{x}/{y}.png']]);
  baseUrl=URLS.get(plan);map.on('baselayerchange',e=>{baseUrl=URLS.get(e.layer)||baseUrl;});
