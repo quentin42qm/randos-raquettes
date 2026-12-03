@@ -6,9 +6,10 @@
 // - Météo (Open-Meteo) : réseau d'abord ; chaque prévision reçue est gardée avec son heure (en-tête x-fetched)
 //   pour que l'appli affiche son âge réel hors réseau. Rafraîchie en arrière-plan (periodicsync) quand Chrome le permet.
 // - Le reste : réseau d'abord, cache en secours.
-const CACHE='raquettes-v10',TILES='raquettes-tuiles-v2',METEO='raquettes-meteo',MAX_TILES=4000,SLOW=4000;
+const CACHE='raquettes-v11',TILES='raquettes-tuiles-v2',METEO='raquettes-meteo',MAX_TILES=4000,SLOW=4000;
 const FILES=['./','./index.html','./randos.json','./manifest.webmanifest','./icon.svg','./icon-180.png','./icon-192.png','./icon-512.png',
- 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'];
+ 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js',
+ 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/layers.png','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/layers-2x.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(FILES.map(f=>c.add(f).catch(()=>{})))));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE&&x!==TILES&&x!==METEO).map(x=>caches.delete(x)))));self.clients.claim();});
 let trimming=false;
