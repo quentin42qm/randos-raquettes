@@ -2,7 +2,7 @@
 Usage : python3 build.py <dossier_web> <sortie.json>"""
 import sys,os,json,glob,re,math,html,datetime
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from geo import hav,length,resample,simplify,enc,elev,route
+from geo import hav,length,resample,simplify,enc,encz,elev,route
 from gpx import parse as parse_gpx
 W=sys.argv[1];OUT=sys.argv[2]
 CACHE=os.path.join(W,'cache.json')
@@ -170,7 +170,7 @@ for r in keep:
         km=round(r['L']/1000*(2 if r['ow'] else 1),2),up=round(up+dn if r['ow'] else up),dn=round(up+dn if r['ow'] else dn),
         ku=round((ku+kd if r['ow'] else ku)/1000,2),kd=round((ku+kd if r['ow'] else kd)/1000,2),ow=r['ow'] or None,
         alt=round(z[hi]),altMin=round(min(z)),hi=[round(rs[hi][0],5),round(rs[hi][1],5)],
-        trc=enc(sp),z=[round(v) for v in z],step=round(step,1),
+        trc=enc(sp),z=encz(z),step=round(step,1),
         drive=cache[dk],mf=sect[1],
         slogan=clean(r.get('slogan'))[:400],desc=desc_of(r.get('desc')),topo=clean(r.get('topo'))[:4000],
         acc=clean(r.get('access'))[:600],period=clean(r.get('period'))[:300],tarif=clean(r.get('tariff'))[:200],
@@ -219,7 +219,7 @@ for h in cur['D']:
             z=cache[zk];hi=max(range(len(z)),key=lambda i:z[i])
             sm=[(z[max(0,i-1)]+z[i]+z[min(len(z)-1,i+1)])/3 for i in range(len(z))]
             up=sum(max(0,sm[i]-sm[i-1]) for i in range(1,len(sm)))
-            c.update(trc=enc(simplify(full,4)),z=[round(v) for v in z],step=round(step,1),ind=True,hi=[round(rs[hi][0],5),round(rs[hi][1],5)])
+            c.update(trc=enc(simplify(full,4)),z=encz(z),step=round(step,1),ind=True,hi=[round(rs[hi][0],5),round(rs[hi][1],5)])
             if c.get('len') is None: c['km']=round(L/1000,2)
             if c.get('up') is None: c['up']=round(up)
             c['_samp'],_=resample(full,40)
@@ -257,5 +257,6 @@ for a in allit:
     v.sort();a['var']=[x[3] for x in v[:8]]
 for a in allit: a.pop('_samp',None)
 allit.sort(key=lambda h:(0 if h.get('fav') else 1,(h.get('drive') or {'min':0})['min'] if not h.get('noCar') else 0))
+allit=[{k:v for k,v in h.items() if v not in (None,'',[])} for h in allit]
 json.dump({'gen':datetime.date.today().isoformat(),'home':cur['HOME'],'items':allit},open(OUT,'w'),ensure_ascii=False,separators=(',',':'))
 print('écrit',OUT,os.path.getsize(OUT))

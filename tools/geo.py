@@ -31,6 +31,14 @@ def simplify(pts,tol=4.0):
             if d>md: md=d;mi=i
         if md>tol: keep[mi]=True;stack+=[(a,mi),(mi,b)]
     return [p for p,k in zip(pts,keep) if k]
+def encz(z):
+    # profil d'altitude : écarts successifs en mètres, même codage que les polylignes (≈ 1 caractère par point)
+    out=[];prev=0
+    for v in z:
+        v=int(round(v));d=v-prev;prev=v;d=~(d<<1) if d<0 else d<<1
+        while d>=0x20: out.append(chr((0x20|(d&0x1f))+63));d>>=5
+        out.append(chr(d+63))
+    return ''.join(out)
 def enc(pts):
     # Google polyline, précision 1e5
     out=[];pl=0;pg=0

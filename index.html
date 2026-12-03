@@ -189,7 +189,7 @@ form.log .full{grid-column:1/-1}
 </section>
 <div class="legend"><span id="count">…</span>
  <span><i class="dot" style="background:var(--easy)"></i>Facile</span><span><i class="dot" style="background:var(--mod)"></i>Modéré</span><span><i class="dot" style="background:var(--hard)"></i>Difficile</span>
- <span>Fréquentation : <span class="ppl"><i class="f">●</i><i>●</i><i>●</i></span> tranquille → <span class="ppl"><i class="f">●</i><i class="f">●</i><i class="f">●</i></span> fréquentée</span><span>★ chalet du Rosay</span></div>
+ <span><span class="badge" style="background:#ff6a13">balisé</span> itinéraire raquettes officiel</span><span>⑂ variantes</span><span style="white-space:nowrap">Fréquentation : <span class="ppl"><i class="f">●</i><i>●</i><i>●</i></span> tranquille → <span class="ppl"><i class="f">●</i><i class="f">●</i><i class="f">●</i></span> fréquentée</span><span>★ chalet du Rosay</span></div>
 
 <section class="band detail" id="detail" hidden><div class="wrap" id="dIn"></div></section>
 
@@ -241,7 +241,8 @@ const drive={},WX={},TC={};let wxAt=null,WXP={},HX={},wxErr=null,wxBusy=false;
 // anciens caches (tracés et temps de route calculés sur le téléphone) : remplacés par randos.json
 try{localStorage.removeItem('rr-drive');localStorage.removeItem('rr-trace');}catch(e){}
 // tracé décodé à la demande : ll = points, z = altitudes IGN tous les « step » mètres
-function T(h){if(TC[h.id])return TC[h.id];if(!h.trc)return null;return TC[h.id]={ll:dec(h.trc),z:h.z,step:h.step};}
+function decZ(str){const out=[];let i=0,v=0;while(i<str.length){let b,sh=0,r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5;}while(b>=32);v+=r&1?~(r>>1):r>>1;out.push(v);}return out;}
+function T(h){if(TC[h.id])return TC[h.id];if(!h.trc)return null;return TC[h.id]={ll:dec(h.trc),z:typeof h.z==='string'?decZ(h.z):h.z,step:h.step};}
 const norm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const sect=h=>h.m.split(' · ')[0];
 try{localStorage.removeItem('rr-wx');const w=JSON.parse(localStorage.getItem('rr-wx2')||'null');if(w&&w.p){WXP=w.p;wxAt=w.at;}Object.assign(HX,JSON.parse(localStorage.getItem('rr-hx')||'{}'));}catch(e){}
@@ -327,7 +328,7 @@ function renderDetail(h){const s=stats(h),d=drive[h.id],t=T(h);
  <p class="note" style="margin:4px 0 0">${esc(h.m)} · ${esc(h.type||'')}${h.off?' · itinéraire raquettes balisé':''}${{light:' · peu fréquentée',moderate:' · fréquentation modérée',heavy:' · très fréquentée'}[h.tr]||''}${h.alt?' · point haut '+h.alt+' m':''}</p>
  ${h.slogan?`<p style="margin:8px 0 0">${esc(h.slogan)}</p>`:''}
  <div class="kpis">
-  <div><b>${fmtKm(s.km)}</b><span>${h.ow?'aller-retour':'distance'}</span></div>
+  <div><b>${fmtKm(s.km)}</b><span>${h.ow||h.type==='A/R'?'aller-retour':'distance'}</span></div>
   <div><b>${s.up!=null?'+'+Math.round(s.up)+' m':'…'}</b><span>dénivelé${h.dn!=null&&Math.abs(h.dn-h.up)>20?' (−'+Math.round(h.dn)+' m)':''}</span></div>
   <div><b>${s.t?fmtH(s.t.a):'…'}</b><span>de marche${h.dur?' · office : '+fmtDur(h.dur):''}</span></div>
   <div><b>${h.noCar?'à pied':d?fmtMin(d.min):'…'}</b><span>${h.noCar?'départ du chalet':d?'de route · '+Math.round(d.km)+' km':'de route'}</span></div>
@@ -357,7 +358,7 @@ function renderDetail(h){const s=stats(h),d=drive[h.id],t=T(h);
    ${d?`<tr><td>+ route aller-retour</td><td>${fmtH(s.t.a*1.2+d.min*2/60)}</td><td>${fmtH(s.t.b*1.2+d.min*2/60)}</td></tr>`:''}
    <tr class="tot"><td>Départ conseillé du chalet</td><td>${depart(s.t.a*1.2+(d?d.min*2/60:0))}</td><td>${depart(s.t.b*1.2+(d?d.min*2/60:0))}</td></tr></tbody></table>
    <p class="note">Base : 3 km/h, 300 m/h en montée et 600 m/h en descente en neige tassée ; 2 km/h, 200 m/h et 450 m/h en neige fraîche. Départ calculé pour être rentré au chalet avant 16 h 30.</p>`:'<p class="note">Pas de tracé pour calculer : voir la fiche AllTrails.</p>'}
-  <h3>Profil ${h.ow?'de l\'aller (retour par le même chemin)':h.ind?'aller (retour par le même chemin)':'complet'}</h3>
+  <h3>Profil ${h.ow?'de l\'aller (retour par le même chemin)':h.type==='A/R'?'complet (aller et retour)':'complet'}</h3>
   <div class="prof"><svg id="profSvg"></svg></div>
   <p class="note">${t?(h.ind?'Tracé indicatif : chemins IGN entre le départ et le point clé (la boucle exacte est sur la fiche AllTrails). ':'Tracé officiel de l\'office de tourisme. ')+'Altitudes IGN (RGE ALTI) tous les '+Math.round(t.step)+' m.':'Pas de tracé dessiné pour cette sortie : voir la fiche AllTrails.'}</p></details>
  <details class="acc"><summary>Dans le sac</summary><ul class="tips">${kit.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>
@@ -377,7 +378,7 @@ function renderDetail(h){const s=stats(h),d=drive[h.id],t=T(h);
  </form></details>`;
  $('dIn').querySelectorAll('details.acc').forEach((x,i)=>{if(op[i])x.open=true;});
  if(fv)[...$('logF').elements].forEach((x,i)=>{if(x.name&&fv[i]!=null)x.value=fv[i];});
- if(t&&t.z)drawProfile(t.z,t.step,h.ow||h.ind);
+ if(t&&t.z)drawProfile(t.z,t.step,h.ow);
  $('dIn').querySelectorAll('#dVar .card').forEach(b=>b.onclick=()=>{select(b.dataset.id,true);});
  $('bGpx').onclick=()=>dlGpx(h);$('bZoom').onclick=()=>{zoomTo(h);$('map').scrollIntoView({behavior:'smooth'});};$('bOff').onclick=()=>prefetch(h);
  $('bFav').onclick=()=>{const c=car(h.id);carSave(h.id,{fav:!c.fav,logs:c.logs});};
@@ -537,7 +538,7 @@ function errTxt(e){return navigator.onLine===false?'hors réseau':/limit/i.test(
 function applyWx(){for(const k in WX)delete WX[k];for(const h of D){const w=WXP[wkey(h)];if(w)WX[h.id]=w;}}
 function wxNoteUpd(){const el=$('wxNote');if(!el)return;const age=wxAt?Date.now()-wxAt:null;
  el.className='note'+(age>24*3600e3?' dead':age>6*3600e3?' old':'');
- el.innerHTML=(wxBusy?'Mise à jour de la météo… ':'')+(wxAt?`Prévisions Météo-France (AROME/ARPEGE), recoupée avec ECMWF et ICON, au point haut de chaque sortie · mise à jour ${esc(agoTxt(age))}${age>24*3600e3?' : prévisions périmées, ne pas s\'y fier':age>6*3600e3?' : prévisions anciennes':''}`:'Pas encore de météo')+(wxErr?' ('+esc(wxErr)+')':'')+'. <button type="button" class="rf" id="bWx">↻ Actualiser</button>';
+ el.innerHTML=(wxBusy?'Mise à jour de la météo… ':'')+(wxAt?`Prévisions Météo-France (AROME/ARPEGE), recoupées avec ECMWF et ICON, au point haut de chaque sortie · mise à jour ${esc(agoTxt(age))}${age>24*3600e3?' : prévisions périmées, ne pas s\'y fier':age>6*3600e3?' : prévisions anciennes':''}`:'Pas encore de météo')+(wxErr?' ('+esc(wxErr)+')':'')+'. <button type="button" class="rf" id="bWx">↻ Actualiser</button>';
  $('bWx').onclick=()=>{loadWeather(true);const h=sel();if(h)loadHourly(h,true);};}
 async function loadWeather(force){if(!D.length||wxBusy)return;if(!force&&wxAt&&Date.now()-wxAt<20*60e3&&Object.keys(WXP).length){applyWx();wxNoteUpd();return;}
  wxBusy=true;wxNoteUpd();const P=[],keys=[];for(const h of D){const k=wkey(h);if(!keys.includes(k)){keys.push(k);P.push(k.split(','));}}
@@ -596,7 +597,9 @@ else{
 if(typeof L==='undefined')$('bLoc').hidden=true;
 async function boot(){let j;
  try{j=await getJson('randos.json',30000);}catch(e){$('count').textContent='Sorties indisponibles';$('list').innerHTML='<p>Impossible de charger la liste des sorties (réseau ?). Ouvre l\'appli une première fois avec du réseau, ensuite elle marche hors-ligne.</p>';$('driveNote').textContent='';return;}
- D=j.items;GEN=j.gen;D.forEach(h=>{if(h.drive)drive[h.id]=h.drive;});
+ D=j.items;GEN=j.gen;
+ let mig=false;for(const h of D)if(h.cid&&CAR[h.cid]){const a=CAR[h.cid],b=car(h.id);CAR[h.id]={fav:a.fav||b.fav,logs:[...b.logs,...a.logs]};delete CAR[h.cid];mig=true;}
+ if(mig)try{localStorage.setItem('rr-carnet',JSON.stringify(CAR));}catch(e){}D.forEach(h=>{if(h.drive)drive[h.id]=h.drive;});
  const secs=[...new Set(D.map(sect))].map(x=>[x,D.filter(h=>sect(h)===x).length]).sort((a,b)=>b[1]-a[1]);
  $('fSect').innerHTML='<option value="">Tous les secteurs</option>'+secs.map(([x,n])=>`<option value="${esc(x)}">${esc(x)} (${n})</option>`).join('');
  const nOff=D.filter(h=>h.off).length,nVar=D.filter(h=>h.var&&h.var.length).length;
