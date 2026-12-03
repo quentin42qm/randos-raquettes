@@ -136,12 +136,13 @@ form.log .full{grid-column:1/-1}
 <body>
 
 <header class="band head"><div class="wrap">
-<h1>Randos raquettes<small>À moins d'une heure du chalet du Rosay</small></h1>
+<h1>Randos raquettes<small>Autour du chalet du Rosay · Aravis, Mont-Blanc, Giffre</small></h1>
 <div class="bar">
  <button class="chip on" id="bFilt" type="button">Filtres <span class="nb" id="nFilt" hidden></span></button>
  <select class="chip" id="fDay" aria-label="Jour de la météo"></select>
- <select class="chip" id="sort" aria-label="Trier par"><option value="calm">↕ Plus tranquilles</option><option value="drive">↕ Plus proches</option><option value="diff">↕ Plus faciles</option><option value="time">↕ Plus courtes</option><option value="wx">↕ Meilleure météo</option></select>
+ <select class="chip" id="sort" aria-label="Trier par"><option value="drive">↕ Plus proches</option><option value="calm">↕ Plus tranquilles</option><option value="diff">↕ Plus faciles</option><option value="time">↕ Plus courtes</option><option value="wx">↕ Meilleure météo</option></select>
 </div>
+<input class="chip" id="fQ" type="search" placeholder="🔍 Chercher une sortie, un village, un sommet…" aria-label="Chercher" style="width:100%;margin-top:8px;text-align:left">
 <a class="bera" href="https://meteofrance.com/meteo-montagne/alpes-du-nord/risques-avalanche" target="_blank" rel="noopener">⚠️ Avalanche : lis le BERA avant chaque sortie →</a>
 </div></header>
 
@@ -158,7 +159,11 @@ form.log .full{grid-column:1/-1}
 <div class="fg"><span>Marche et route</span>
  <select class="chip" id="fDur"><option value="99">Toutes durées</option><option value="2">≤ 2 h de marche</option><option value="3">≤ 3 h de marche</option><option value="4">≤ 4 h de marche</option><option value="5">≤ 5 h de marche</option></select>
  <select class="chip" id="fUp"><option value="9999">Tout dénivelé</option><option value="300">≤ +300 m</option><option value="500">≤ +500 m</option><option value="800">≤ +800 m</option></select>
- <button type="button" class="chip on" id="f60">🚗 ≤ 1 h de route</button></div>
+ <select class="chip" id="fDrive" aria-label="Temps de route"><option value="20">🚗 ≤ 20 min</option><option value="30">🚗 ≤ 30 min</option><option value="45">🚗 ≤ 45 min</option><option value="60" selected>🚗 ≤ 1 h de route</option><option value="999">🚗 Toutes distances</option></select></div>
+<div class="fg"><span>Secteur et type</span>
+ <select class="chip" id="fSect" aria-label="Secteur"><option value="">Tous les secteurs</option></select>
+ <select class="chip" id="fType" aria-label="Type de parcours"><option value="">Boucles et A/R</option><option value="Boucle">Boucles</option><option value="A/R">Aller-retour</option><option value="Aller simple">Aller simple</option></select>
+ <button type="button" class="chip" id="fOff">Balisés raquettes seulement</button></div>
 <div class="fg" id="fTraf"><span>Fréquentation</span>
  <button type="button" class="chip on" data-v="light">Tranquille</button>
  <button type="button" class="chip on" data-v="moderate">Modérée</button>
@@ -182,9 +187,9 @@ form.log .full{grid-column:1/-1}
 <section class="band"><div class="wrap">
 <h2>Toutes les sorties</h2>
 <p class="note" id="wxNote">Chargement de la météo…</p>
-<p class="note" id="driveNote">Calcul des temps de route depuis le Rosay…</p>
+<p class="note" id="driveNote">Chargement des sorties…</p>
 <div class="list" id="list"></div>
-<p class="note" style="margin-top:18px">Sources : AllTrails (longueur, dénivelé, difficulté, niveau de fréquentation moyen mesuré sur l'activité des utilisateurs) et offices de tourisme des Aravis (itinéraires balisés raquettes, fréquentation non mesurée). Temps de route et tracés calculés par l'IGN au moment où tu ouvres la page. Le tracé relie le départ et le point clé par les chemins connus de l'IGN : il est indicatif, la boucle exacte est sur la fiche AllTrails. Avant chaque sortie : bulletin d'avalanche (BERA) de Météo-France pour le massif, et enneigement auprès de l'office de tourisme. Météo : Open-Meteo (modèles Météo-France et ECMWF), calculée à l'altitude du point haut ; neige au sol = estimation du modèle, pas une mesure. Chiens : indication AllTrails, à vérifier sur place (troupeaux, patous, réserves naturelles).</p>
+<p class="note" style="margin-top:18px">Sources : itinéraires raquettes balisés des offices de tourisme (Le Grand-Bornand, La Clusaz, Saint-Jean-de-Sixt, Combloux, Megève, Cordon, Saint-Gervais, Les Carroz, Samoëns, Sixt, Les Gets, Praz-sur-Arly, Le Reposoir, Mont-Saxonnex…) publiés sur Haute-Savoie Mont-Blanc Tourisme (base Apidae) et sur les sites des offices : tracés officiels, difficulté, durée annoncée, topo et accès. AllTrails pour les sorties hors balisage (fréquentation mesurée, tracé indicatif par les chemins IGN). Distances et dénivelés recalculés de la même façon pour toutes les sorties avec les altitudes IGN (RGE ALTI) le long du tracé, d'où de petits écarts avec les fiches. ⑂ = variante ou sortie qui partage une partie du tracé. Avant chaque sortie : bulletin d'avalanche (BERA) de Météo-France pour le massif, et enneigement auprès de l'office de tourisme. Météo : Open-Meteo (modèles Météo-France et ECMWF), calculée à l'altitude du point haut ; neige au sol = estimation du modèle, pas une mesure. Chiens : à vérifier sur place (troupeaux, patous, réserves naturelles).</p>
 </div></section>
 
 <section class="band" id="carnet" style="background:var(--snow);border-top:1px solid var(--line)"><div class="wrap">
@@ -196,67 +201,10 @@ form.log .full{grid-column:1/-1}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
-// DATA-START
+// Données : randos.json (généré par tools/build_randos.py à partir des fiches officielles et d'AllTrails)
 const HOME={n:'Chalet du Rosay',ll:[45.921079,6.4338456]};
-const AT=id=>`https://www.alltrails.com/fr/trail/${id}`;
-const D=[
- {id:'rosay-danay',fav:true,n:'Chalet du Rosay → Tête du Danay par la ferme',m:'Aravis · Saint-Jean-de-Sixt',diff:'Modéré',tr:'na',len:null,up:null,type:'A/R',s:HOME,via:[{n:'Ferme du Danay',ll:[45.92257,6.4420475]}],o:{n:'Tête du Danay',ll:[45.922067,6.448342]},trace:true,url:AT(10723866),noCar:true,
-  notes:['Départ à pied devant le chalet du Rosay, pas de voiture. Aller-retour par la Ferme du Danay.','Repas possible à la Ferme du Danay (refuge-restaurant), réservation au 06 67 96 75 07.','Balisage peint au sol, invisible sous la neige : avoir le GPX.']},
- {id:'bouchet',n:'Vallée du Bouchet (itinéraire raquettes n° 19)',m:'Aravis · Le Grand-Bornand',diff:'Facile',tr:'na',len:null,up:null,type:'A/R',s:{n:'Parking de la patinoire',ll:[45.940953,6.43148]},o:{n:'Fond de la vallée du Bouchet',ll:[45.9377,6.4555]},trace:true,url:'https://www.legrandbornand.com',
-  notes:['Itinéraire balisé raquettes en fond de vallée, le long du Borne, au pied de la chaîne des Aravis.','Itinéraire officiel : ouvert selon l\'enneigement, se renseigner à l\'office de tourisme (04 50 02 78 00).','Ne pas marcher sur les pistes de ski de fond damées.']},
- {id:'gettiers',n:'Boucle des Gettiers (itinéraire raquettes n° 18)',m:'Aravis · Le Grand-Bornand, plateau du Rosay',diff:'Facile',tr:'na',len:1900,up:60,type:'Boucle',s:{n:'Arrivée télécabine du Rosay',ll:[45.959027,6.455951]},o:{n:'Les Gettiers (L\'Ancoly)',ll:[45.96409,6.459743]},trace:true,url:'https://www.legrandbornand.com',estUp:true,
-  notes:['Accès par la télécabine du Rosay depuis le village (payante).','Boucle balisée et damée, environ 50 min, vue sur le plateau du Rosay et la chaîne du Bargy.','Ouverte selon l\'enneigement, pendant les horaires de la télécabine.']},
- {id:'glieres',n:'Sentier découverte du plateau des Glières',m:'Bornes · Plateau des Glières',diff:'Facile',tr:'heavy',len:5311,up:96,type:'A/R',s:{n:'Monument des Glières',ll:[45.965271,6.334208]},trace:false,url:AT(10579033),
-  notes:['Grand plateau ouvert et presque plat : idéal pour une première sortie.','Lieu de mémoire de la Résistance (monument et panneaux d\'explication).','Le tracé exact n\'est pas dessiné ici : le suivre sur AllTrails ou sur le balisage du plateau.']},
- {id:'lacvert',n:'Boucle du Lac Vert',m:'Pays du Mont-Blanc · Passy',diff:'Facile',tr:'heavy',len:3701,up:97,type:'Boucle',s:{n:'Parking de Plaine-Joux',ll:[45.950815,6.739363]},o:{n:'Lac Vert',ll:[45.949932,6.753121]},trace:true,url:AT(10708779),
-  notes:['Vue sur le Mont-Blanc. Route d\'accès étroite et en lacets : pneus neige ou chaînes.','Petit lac en forêt, souvent du monde le week-end.']},
- {id:'chatillon',n:'Crêt de Châtillon et Crêt de l\'Aigle',m:'Bauges · Semnoz',diff:'Modéré',tr:'heavy',len:7403,up:244,type:'Boucle',s:{n:'Parking du Semnoz',ll:[45.807939,6.10223]},o:{n:'Crêt de Châtillon',ll:[45.797222,6.104722]},trace:true,url:AT(10892970),
-  notes:['Panorama à 360° sur les lacs et le Mont-Blanc.','Station du Semnoz : beaucoup de monde le week-end, partir tôt.']},
- {id:'croixfry',n:'Col de la Croix Fry – Croix du Colomban',m:'Aravis · Manigod',diff:'Modéré',tr:'heavy',len:9495,up:349,type:'Boucle',s:{n:'Col de la Croix Fry',ll:[45.877292,6.404473]},o:{n:'Croix du Colomban',ll:[45.885148,6.375368]},trace:true,url:AT(10908755),
-  notes:['Belvédère très connu, fréquenté aussi par les gens qui montent en télécabine.']},
- {id:'andey',n:'Pointe d\'Andey depuis Solaison',m:'Bornes · Brizon',diff:'Modéré',tr:'heavy',len:3219,up:361,type:'Boucle',s:{n:'Plateau de Solaison',ll:[46.033213,6.428058]},o:{n:'Pointe d\'Andey',ll:[46.042936,6.418034]},trace:true,url:AT(10892917),
-  notes:['Montée courte mais très raide.','Le sommet se termine par une falaise : rester loin du bord, surtout avec des corniches de neige.']},
- {id:'bachais',n:'Croix des Salles et alpage de Beauregard',m:'Val d\'Arly · Combloux',diff:'Modéré',tr:'moderate',len:8208,up:434,type:'Boucle',s:{n:'Chalet des Bâchais',ll:[45.881618,6.59129]},via:[{n:'Croix des Salles',ll:[45.876866,6.594993]}],o:{n:'Alpage de Beauregard',ll:[45.882241,6.613275]},trace:true,url:AT(10989860),
-  notes:['Belvédère face au Mont-Blanc.','Le Chalet des Bâchais est un restaurant au départ.']},
- {id:'auges',n:'Chalets des Auges',m:'Bornes · Entremont',diff:'Modéré',tr:'moderate',len:12231,up:502,type:'Boucle',s:{n:'Entremont',ll:[45.956641,6.388524]},o:{n:'Chalets des Auges',ll:[45.959587,6.359419]},trace:true,url:AT(10926797),
-  notes:['Longue boucle en alpage dans le massif des Bornes, au calme.']},
- {id:'septfreres',n:'La Croix des Sept Frères',m:'Giffre · Arâches-la-Frasse',diff:'Modéré',tr:'moderate',len:8851,up:513,type:'Boucle',s:{n:'Église d\'Arâches',ll:[46.043073,6.632612]},o:{n:'Croix des Sept Frères',ll:[46.042506,6.664096]},trace:true,url:AT(10462976),
-  notes:['À la limite de l\'heure de route (par Cluses) : vérifier le temps calculé.']},
- {id:'mazerie',n:'La Mazerie – La Tannaz',m:'Aravis · Le Grand-Bornand',diff:'Modéré',tr:'light',len:6598,up:266,type:'Boucle',s:{n:'La Mazerie',ll:[45.966494,6.432182]},trace:false,url:AT(11268190),
-  notes:['Sortie tranquille tout près de chez toi.','Le tracé n\'est pas dessiné ici : le charger depuis AllTrails.']},
- {id:'mayeres',n:'Plateau de Mayères',m:'Pays du Mont-Blanc · Sallanches',diff:'Modéré',tr:'light',len:5472,up:224,type:'Boucle',s:{n:'Refuge de Mayères',ll:[45.950221,6.587181]},trace:false,url:AT(11356002),
-  notes:['Boucle en forêt et alpage au-dessus de Sallanches, peu fréquentée.','Refuge-restaurant de Mayères : 04 50 78 29 28, paiement en espèces ou chèque.','Le point affiché est le refuge, pas le parking : vérifier l\'accès sur AllTrails.']},
- {id:'piton',n:'Tour du Grand Piton',m:'Salève · Beaumont',diff:'Modéré',tr:'light',len:8851,up:313,type:'Boucle',s:{n:'Parking des Pitons',ll:[46.092203,6.139906]},trace:false,url:AT(11427690),
-  notes:['Vue sur Genève, le Léman et le Jura.','La route du Salève peut être fermée ou glissante en hiver.','Le tracé n\'est pas dessiné ici : le charger depuis AllTrails.']},
- {id:'planrebord',n:'Col des Aravis – Plan Rebord',m:'Aravis · La Giettaz',diff:'Difficile',tr:'heavy',len:5633,up:281,type:'Boucle',s:{n:'Col des Aravis',ll:[45.872341,6.464746]},o:{n:'Plan Rebord',ll:[45.857084,6.468599]},trace:true,url:AT(10501040),
-  notes:['Vue directe sur le Mont-Blanc.','Plan Rebord est une buvette-restaurant : se renseigner sur l\'ouverture en hiver (06 05 46 08 76).','Route du col des Aravis : vérifier qu\'elle est ouverte et déneigée.']},
- {id:'lessy',n:'Lac de Lessy depuis le Chinaillon',m:'Bornes · Le Grand-Bornand',diff:'Difficile',tr:'heavy',len:10300,up:853,type:'Boucle',s:{n:'Le Chinaillon',ll:[45.971557,6.447951]},o:{n:'Lac de Lessy',ll:[45.98769,6.438289]},trace:true,url:AT(10488843),alpine:true,
-  notes:['Gros dénivelé (+850 m) : sortie de journée.','Passages en pente sous les crêtes : itinéraire de montagne en hiver.']},
- {id:'danaygb',n:'Tête du Danay depuis Le Grand-Bornand',m:'Aravis · Le Grand-Bornand',diff:'Difficile',tr:'heavy',len:10944,up:806,type:'Boucle',s:{n:'Parking de la patinoire',ll:[45.940953,6.43148]},o:{n:'Tête du Danay',ll:[45.922067,6.448342]},trace:true,url:AT(10715163),
-  notes:['Montée par l\'itinéraire raquettes n° 32 « Sur Frête », à travers la forêt d\'épicéas.','Pause possible à la Ferme du Danay (06 67 96 75 07).']},
- {id:'danayconfins',n:'Tête du Danay depuis Les Confins',m:'Aravis · La Clusaz',diff:'Difficile',tr:'moderate',len:9817,up:759,type:'A/R',s:{n:'Chapelle des Confins',ll:[45.919844,6.478226]},o:{n:'Tête du Danay',ll:[45.922067,6.448342]},trace:true,url:AT(10762570),
-  notes:['Stationnement difficile aux Confins : arriver tôt.']},
- {id:'danaysjs',n:'Tête du Danay par Corengy',m:'Aravis · Saint-Jean-de-Sixt',diff:'Difficile',tr:'moderate',len:8047,up:501,type:'A/R',s:{n:'Aire de Corengy',ll:[45.925184,6.422235]},via:[{n:'Ferme du Danay',ll:[45.92257,6.4420475]}],o:{n:'Tête du Danay',ll:[45.922067,6.448342]},trace:true,url:AT(11045045),
-  notes:['Juste sous le chalet : même sommet, départ plus bas.']},
- {id:'jaillet',n:'Col du Jaillet – Petit Croisse Baulet',m:'Val d\'Arly · Megève',diff:'Difficile',tr:'heavy',len:13197,up:919,type:'Boucle',s:{n:'Télécabine du Jaillet',ll:[45.864713,6.618047]},o:{n:'Petit Croisse Baulet',ll:[45.886033,6.558826]},trace:true,url:AT(10348145),alpine:true,
-  notes:['Très beau panorama sur le Mont-Blanc, mais long et soutenu (+920 m).','Crête finale exposée au vent : itinéraire de montagne en hiver.']},
- {id:'buffaz',n:'Col de la Buffaz',m:'Aravis · Thônes',diff:'Difficile',tr:'moderate',len:6920,up:519,type:'Boucle',s:{n:'Le Sappey',ll:[45.912041,6.317492]},o:{n:'Col de la Buffaz',ll:[45.931108,6.34203]},trace:true,url:AT(10975880),
-  notes:['Montée et descente très raides par endroits.','Près du chalet d\'alpage du col : attention aux chutes de neige du toit.']},
- {id:'torraz',n:'Tête du Torraz',m:'Val d\'Arly · La Giettaz',diff:'Difficile',tr:'light',len:11748,up:733,type:'Boucle',s:{n:'La Giettaz',ll:[45.862088,6.49526]},o:{n:'Tête du Torraz',ll:[45.861799,6.532595]},trace:true,url:AT(10270026),
-  notes:['Sortie tranquille avec une vue magnifique sur le Mont-Blanc depuis le sommet.','Départ indiqué au village : le départ exact (Le Plan) est sur AllTrails.']},
- {id:'surcou',n:'Sur Cou depuis Beffay',m:'Bornes · Glières-Val-de-Borne',diff:'Difficile',tr:'light',len:11748,up:823,type:'A/R',s:{n:'Beffay',ll:[46.02222,6.388931]},o:{n:'Sur Cou',ll:[46.020032,6.346343]},trace:true,url:AT(10491552),alpine:true,
-  notes:['Très peu fréquenté, gros dénivelé.','Fin de montée raide : itinéraire de montagne en hiver.']}
-];
-// DATA-END
-// Compléments : chiens (AllTrails), point haut (pour la météo), massif du BERA quand il est sûr
-const EX={'rosay-danay':{dog:'laisse',alt:1729,mf:'Aravis'},bouchet:{dog:'na',alt:1050,mf:'Aravis'},gettiers:{dog:'na',alt:1500,mf:'Aravis'},glieres:{dog:'laisse',alt:1440,mf:'Aravis'},
- lacvert:{dog:'ok',alt:1348},chatillon:{dog:'laisse',alt:1697,mf:'Bauges'},croixfry:{dog:'ok',alt:1697,mf:'Aravis'},andey:{dog:'na',alt:1875,mf:'Aravis'},bachais:{dog:'ok',alt:1631},
- auges:{dog:'laisse',alt:1801,mf:'Aravis'},septfreres:{dog:'ok',alt:1665},mazerie:{dog:'na',alt:1493,mf:'Aravis'},mayeres:{dog:'ok',alt:1151},piton:{dog:'ok',alt:1376},
- planrebord:{dog:'ok',alt:1774,mf:'Aravis'},lessy:{dog:'na',alt:2043,mf:'Aravis'},danaygb:{dog:'ok',alt:1728,mf:'Aravis'},danayconfins:{dog:'ok',alt:1728,mf:'Aravis'},
- danaysjs:{dog:'laisse',alt:1722,mf:'Aravis'},jaillet:{dog:'laisse',alt:2006},buffaz:{dog:'laisse',alt:1502,mf:'Aravis',dogNote:'Patous (chiens de troupeau) en saison d\'alpage : Louki en laisse et contourner largement le troupeau.'},
- torraz:{dog:'ok',alt:1922,mf:'Aravis'},surcou:{dog:'na',alt:1607,mf:'Aravis'}};
-D.forEach(h=>Object.assign(h,EX[h.id]||{}));
-const DOG={ok:{l:'Chiens bienvenus',i:'🐕'},laisse:{l:'Chiens en laisse',i:'🐕'},na:{l:'Chiens : pas d\'info',i:''}};
+let D=[],GEN=null;
+const DOG={ok:{l:'Chiens bienvenus',i:'🐕'},laisse:{l:'Chiens en laisse',i:'🐕'},na:{l:'Chiens : pas d\'info',i:''},non:{l:'Chiens interdits',i:''}};
 const BERA='https://meteofrance.com/meteo-montagne/alpes-du-nord/risques-avalanche';
 function wmo(c){if(c==null)return['·','—'];if(c<=0)return['☀️','Ensoleillé'];if(c<=1)return['🌤️','Plutôt beau'];if(c<=2)return['⛅','Éclaircies'];if(c<=3)return['☁️','Couvert'];if(c<=48)return['🌫️','Brouillard'];
  if(c<=57)return['🌦️','Bruine'];if(c<=67)return['🌧️','Pluie'];if(c<=77)return['🌨️','Neige'];if(c<=82)return['🌦️','Averses'];if(c<=86)return['🌨️','Averses de neige'];return['⛈️','Orage'];}
@@ -265,7 +213,9 @@ const TRAF={light:{l:'Tranquille',n:1},moderate:{l:'Modérée',n:2},heavy:{l:'Fr
 const DIFF={'Facile':{c:'#2e9d4f',k:1},'Modéré':{c:'#1a73e8',k:2},'Difficile':{c:'#d32f2f',k:3}};
 const SNOW={tassee:{h:3,up:300,hd:4,down:600},fraiche:{h:2,up:200,hd:3,down:450}};
 function legTime(km,up,down,s){const th=km/(down>up?s.hd:s.h),tv=up/s.up+down/s.down;return Math.max(th,tv)+Math.min(th,tv)/2;}
-function hikeTime(km,up,s){return legTime(km/2,up,0,s)+legTime(km/2,0,up,s);} // moitié montée, moitié descente
+function hikeTime(h,s){const ku=h.ku!=null?h.ku:h.km/2,kd=h.kd!=null?h.kd:h.km/2,dn=h.dn!=null?h.dn:h.up;return legTime(ku,h.up,0,s)+legTime(kd,0,dn,s);} // parties montantes et descendantes du profil
+// tracé encodé (polyline, précision 1e-5)
+function dec(str){const out=[];let i=0,la=0,lo=0;while(i<str.length){for(const k of [0,1]){let b,sh=0,r=0;do{b=str.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5;}while(b>=32);const d=r&1?~(r>>1):r>>1;if(k)lo+=d;else la+=d;}out.push([la/1e5,lo/1e5]);}return out;}
 function fmtH(h){const m=Math.round(h*60/5)*5;return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0');}
 function fmtMin(m){m=Math.round(m);return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0');}
 function hav(a,b){const R=6371000,r=Math.PI/180,dLa=(b[0]-a[0])*r,dLo=(b[1]-a[1])*r;const s=Math.sin(dLa/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(s));}
@@ -277,10 +227,14 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const $=id=>document.getElementById(id);
 
 // état
-const st={diff:new Set(['Facile','Modéré','Difficile']),traf:new Set(['light','moderate','heavy','na']),max60:true,sort:'calm',sel:null,dur:99,upMax:9999,dog:false,fav:false,todo:false,day:0};
-const drive={},trace={},WX={};let wxAt=null;
-try{Object.assign(drive,JSON.parse(localStorage.getItem('rr-drive')||'{}'));}catch(e){}
-try{Object.assign(trace,JSON.parse(localStorage.getItem('rr-trace')||'{}'));}catch(e){}
+const st={diff:new Set(['Facile','Modéré','Difficile']),traf:new Set(['light','moderate','heavy','na']),maxDrive:60,sort:'drive',sel:null,dur:99,upMax:9999,dog:false,fav:false,todo:false,day:0,q:'',sect:'',off:false,type:''};
+const drive={},WX={},TC={};let wxAt=null;
+// anciens caches (tracés et temps de route calculés sur le téléphone) : remplacés par randos.json
+try{localStorage.removeItem('rr-drive');localStorage.removeItem('rr-trace');}catch(e){}
+// tracé décodé à la demande : ll = points, z = altitudes IGN tous les « step » mètres
+function T(h){if(TC[h.id])return TC[h.id];if(!h.trc)return null;return TC[h.id]={ll:dec(h.trc),z:h.z,step:h.step};}
+const norm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const sect=h=>h.m.split(' · ')[0];
 try{const w=JSON.parse(localStorage.getItem('rr-wx')||'null');if(w&&w.d){Object.assign(WX,w.d);wxAt=w.at;}}catch(e){}
 function wxDay(h){const w=WX[h.id];if(!w)return null;const t=dayKey(st.day);return w.find(x=>x.date===t)||null;}
 function dayKey(i){const d=new Date();d.setDate(d.getDate()+i);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -293,12 +247,12 @@ const CAR={};
 try{Object.assign(CAR,JSON.parse(localStorage.getItem('rr-carnet')||'{}'));}catch(e){}
 const car=id=>CAR[id]||{fav:false,logs:[]};
 
-function stats(h){const t=trace[h.id];let km=h.len!=null?h.len/1000:null,up=h.up,est=!!h.estUp;
- if(km==null&&t&&t.len){km=t.len*2/1000;}
- if(up==null&&t&&t.up!=null){up=t.up;}
- return {km,up,est:est||(h.up==null&&!(t&&t.up!=null)),t:km!=null&&up!=null?{a:hikeTime(km,up,SNOW.tassee),b:hikeTime(km,up,SNOW.fraiche)}:null};}
+function stats(h){const km=h.km!=null?h.km:null,up=h.up!=null?h.up:null;
+ return {km,up,dn:h.dn,est:false,t:km!=null&&up!=null?{a:hikeTime(h,SNOW.tassee),b:hikeTime(h,SNOW.fraiche)}:null};}
 function ppl(tr){const n=TRAF[tr].n;return n?`<span class="ppl" title="${TRAF[tr].l}">${[1,2,3].map(i=>`<i class="${i<=n?'f':''}">●</i>`).join('')}</span>`:'<span class="ppl" title="Non mesurée">–</span>';}
-function visible(h){if(!st.diff.has(h.diff)||!st.traf.has(h.tr))return false;if(st.max60&&!h.noCar&&drive[h.id]&&drive[h.id].min>62)return false;
+function visible(h){if(!st.diff.has(h.diff)||!st.traf.has(h.tr))return false;if(!h.noCar&&drive[h.id]&&drive[h.id].min>st.maxDrive+2)return false;
+ if(st.off&&!h.off)return false;if(st.sect&&sect(h)!==st.sect)return false;if(st.type&&h.type!==st.type)return false;
+ if(st.q){const t=norm(h.n+' '+h.m+' '+(h.slogan||''));if(!norm(st.q).split(/\s+/).every(w=>t.includes(w)))return false;}
  const s=stats(h);if(st.dur<99&&s.t&&s.t.a>st.dur)return false;if(st.upMax<9999&&s.up!=null&&s.up>st.upMax)return false;
  if(st.dog&&!(h.dog==='ok'||h.dog==='laisse'))return false;const c=car(h.id);if(st.fav&&!c.fav)return false;if(st.todo&&c.logs.length)return false;return true;}
 function sorted(){const arr=D.filter(visible),dm=h=>h.noCar?0:(drive[h.id]?drive[h.id].min:999),tk=h=>{const s=stats(h);return s.t?s.t.a:99;};
@@ -306,16 +260,16 @@ function sorted(){const arr=D.filter(visible),dm=h=>h.noCar?0:(drive[h.id]?drive
   wx:(a,b)=>wxScore(wxDay(a))-wxScore(wxDay(b))||(TRAF[a.tr].n||2.5)-(TRAF[b.tr].n||2.5)}[st.sort];
  return arr.sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||by(a,b));}
 function wxPill(h){const w=wxDay(h);if(!w)return '';const [e]=wmo(w.code);return `<span class="wxp" title="${wmo(w.code)[1]} au point haut">${e} ${Math.round(w.tmin)}/${Math.round(w.tmax)}°${w.snow>=1?' · ❄️ '+Math.round(w.snow)+' cm':''}</span>`;}
-function nFilt(){return [st.diff.size<3,st.traf.size<4,!st.max60,st.dur<99,st.upMax<9999,st.dog,st.fav,st.todo].filter(Boolean).length;}
+function nFilt(){return [st.diff.size<3,st.traf.size<4,st.maxDrive!==60,st.dur<99,st.upMax<9999,st.dog,st.fav,st.todo,!!st.sect,st.off,!!st.type].filter(Boolean).length;}
 function renderList(){const arr=sorted(),n=nFilt();
  $('nFilt').textContent=n;$('nFilt').hidden=!n;$('fGo').textContent=arr.length?'Voir '+arr.length+' sortie'+(arr.length>1?'s':''):'Aucune sortie';
  $('count').textContent=arr.length+' sortie'+(arr.length>1?'s':'')+' affichée'+(arr.length>1?'s':'');
  $('list').innerHTML=arr.map(h=>{const s=stats(h),d=drive[h.id],c=car(h.id);
   return `<button type="button" class="card${st.sel===h.id?' on':''}" data-id="${h.id}"><span class="bar" style="background:${DIFF[h.diff].c}"></span><span>
   <span class="cardtop"><b>${h.fav?'★ ':''}${c.fav?'<span class="heart">♥</span> ':''}${esc(h.n)}</b>${c.logs.length?`<span class="done">✓ faite${c.logs.length>1?' ×'+c.logs.length:''}</span>`:''}</span><span class="note">${esc(h.m)}</span>
-  <span class="meta"><span class="badge" style="background:${DIFF[h.diff].c}">${h.diff}</span>${ppl(h.tr)}
+  <span class="meta"><span class="badge" style="background:${DIFF[h.diff].c}">${h.diff}</span>${h.off?'<span class="badge" style="background:#ff6a13" title="Itinéraire raquettes balisé par l\'office de tourisme">balisé</span>':ppl(h.tr)}<span>${esc(h.type||'')}</span>
   <span>${s.km!=null?s.km.toFixed(1).replace('.',',')+' km':'… km'}</span><span>${s.up!=null?'+'+Math.round(s.up)+' m':''}</span>
-  <span>${s.t?'≈ '+fmtH(s.t.a):''}</span><span>${h.noCar?'à pied du chalet':d?'🚗 '+fmtMin(d.min):'🚗 …'}</span>${DOG[h.dog]&&DOG[h.dog].i?`<span title="${DOG[h.dog].l}">🐕${h.dog==='laisse'?' laisse':''}</span>`:''}${wxPill(h)}</span></span></button>`;}).join('')||'<p>Aucune sortie avec ces filtres.</p>';
+  <span>${s.t?'≈ '+fmtH(s.t.a):''}</span>${h.var&&h.var.length?`<span title="Variantes et sorties qui partagent une partie du tracé">⑂ ${h.var.length}</span>`:''}<span>${h.noCar?'à pied du chalet':d?'🚗 '+fmtMin(d.min):'🚗 …'}</span>${DOG[h.dog]&&DOG[h.dog].i?`<span title="${DOG[h.dog].l}">🐕${h.dog==='laisse'?' laisse':''}</span>`:''}${wxPill(h)}</span></span></button>`;}).join('')||'<p>Aucune sortie avec ces filtres.</p>';
  $('list').querySelectorAll('.card').forEach(b=>b.onclick=()=>select(b.dataset.id,true));
  drawMarkers();}
 
@@ -338,86 +292,68 @@ function pick(h){const p0=map.latLngToContainerPoint(h.s.ll);
 function sel(){return D.find(h=>h.id===st.sel);}
 
 async function getJson(u,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||20000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json();}finally{clearTimeout(t);}}
-const f=p=>p.ll[1].toFixed(6)+','+p.ll[0].toFixed(6);
-async function ign(pts,profile){const mid=pts.slice(1,-1).map(f).join('|');
- const u=`https://data.geopf.fr/navigation/itineraire?resource=${profile==='car'?'bdtopo-osrm':'bdtopo-pgr'}&profile=${profile}&optimization=${profile==='car'?'fastest':'shortest'}&start=${f(pts[0])}&end=${f(pts[pts.length-1])}${mid?'&intermediates='+encodeURIComponent(mid):''}&geometryFormat=geojson&getSteps=false&timeUnit=minute&distanceUnit=kilometer`;
- const j=await getJson(u);const c=j.geometry&&j.geometry.coordinates;if(!c||c.length<2)throw new Error('vide');
- return {ll:c.map(([lo,la])=>[la,lo]),dist:+j.distance,dur:+j.duration};}
-// altitudes : IGN d'abord, Open-Meteo en secours ; trous comblés par interpolation
-function fillZ(z,n){if(!Array.isArray(z)||z.length!==n)throw new Error('ele');z=z.map(v=>{v=typeof v==='object'&&v?v.z:v;return typeof v==='number'&&v>-50&&v<5000?v:null;});
- if(z.filter(v=>v!=null).length<n*0.7)throw new Error('ele');
- for(let i=0;i<n;i++)if(z[i]==null){let a=i-1,b=i+1;while(b<n&&z[b]==null)b++;z[i]=a<0?z[b]:b>=n?z[a]:z[a]+(z[b]-z[a])/(b-a);}return z;}
-async function eleIGN(pts){const lon=pts.map(p=>p[1].toFixed(6)).join('|'),lat=pts.map(p=>p[0].toFixed(6)).join('|');
- const j=await getJson(`https://data.geopf.fr/altimetrie/1.0/calcul/alti/rest/elevation.json?lon=${lon}&lat=${lat}&resource=ign_rgealti_world&zonly=true`,15000);
- return fillZ(j.elevations,pts.length);}
-async function eleOM(pts){let z=[];for(let i=0;i<pts.length;i+=100){const c=pts.slice(i,i+100);
- const j=await getJson(`https://api.open-meteo.com/v1/elevation?latitude=${c.map(p=>p[0].toFixed(5)).join(',')}&longitude=${c.map(p=>p[1].toFixed(5)).join(',')}`,15000);z=z.concat(j.elevation);}
- return fillZ(z,pts.length);}
-let eleSrc={};
-async function getEle(pts,id){try{const z=await eleIGN(pts);eleSrc[id]='IGN';return z;}catch(e){const z=await eleOM(pts);eleSrc[id]='Open-Meteo (moins précis)';return z;}}
-function gain(z){const sm=z.map((v,i)=>(z[Math.max(0,i-1)]+v+z[Math.min(z.length-1,i+1)])/3);let u=0;for(let i=1;i<sm.length;i++)if(sm[i]>sm[i-1])u+=sm[i]-sm[i-1];return u;}
-
-async function computeDrives(){const todo=D.filter(h=>!h.noCar&&!drive[h.id]);let done=0;
- const worker=async()=>{while(todo.length){const h=todo.shift();try{const r=await ign([HOME,h.s],'car');drive[h.id]={min:r.dur,km:r.dist};}catch(e){drive[h.id]=null;delete drive[h.id];}
-  done++;$('driveNote').textContent=`Temps de route depuis le Rosay (IGN) : ${done}/${done+todo.length}…`;renderList();}};
- await Promise.all([worker(),worker(),worker()]);
- try{localStorage.setItem('rr-drive',JSON.stringify(drive));}catch(e){}
- const miss=D.filter(h=>!h.noCar&&!drive[h.id]).length;
- const hs=sel();if(hs)renderDetail(hs);
- $('driveNote').textContent=miss?`Temps de route indisponible pour ${miss} sortie(s) (réseau ?).`:'Temps de route en voiture calculés par l\'IGN depuis le Rosay (sans trafic ni neige : prévoir plus en hiver). Le filtre « ≤ 1 h » masque celles au-delà.';
- renderList();}
-
-async function getTrace(h){if(trace[h.id]&&trace[h.id].z)return trace[h.id];
- const r=await ign([h.s,...(h.via||[]),h.o],'pedestrian');if(hav(h.s.ll,r.ll[0])>10)r.ll.unshift(h.s.ll);if(h.o&&hav(h.o.ll,r.ll[r.ll.length-1])>10)r.ll.push(h.o.ll);const len=lengthOf(r.ll);let z=null,step=0,up=null,rs=null;
- try{const s=resample(r.ll,Math.min(120,Math.max(40,Math.round(len/30))));z=await getEle(s.pts,h.id);step=s.step;rs=s.pts;up=gain(z);}catch(e){z=null;}
- trace[h.id]={ll:r.ll.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)]),len,z,step,up,rs:rs&&rs.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)])};
- try{localStorage.setItem('rr-trace',JSON.stringify(trace));}catch(e){}
- return trace[h.id];}
-
-function drawProfile(z,step){const s=$('profSvg');if(!s)return;const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;
- const lo=Math.min(...z),hi=Math.max(...z),pad=22,x=i=>pad+i*(W-pad*2)/(z.length-1),y=v=>H-24-(v-lo)/((hi-lo)||1)*(H-44);
- const d=z.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(''),km=((z.length-1)*step/1000).toFixed(1).replace('.',',');
- s.innerHTML=`<path d="${d}L${x(z.length-1)} ${H-24}L${x(0)} ${H-24}Z" fill="#ff6a13" opacity=".18"/><path d="${d}" fill="none" stroke="#ff6a13" stroke-width="3"/>
- <text x="${pad}" y="${H-6}" font-size="13" fill="currentColor">départ</text><text x="${W-pad}" y="${H-6}" font-size="13" text-anchor="end" fill="currentColor">point clé · ${km} km</text>
- <text x="${pad}" y="${Math.max(14,y(z[0])-8)}" font-size="13" fill="currentColor">${Math.round(z[0])} m</text><text x="${W-pad}" y="${Math.max(14,y(z[z.length-1])-8)}" font-size="13" text-anchor="end" fill="currentColor">${Math.round(z[z.length-1])} m</text>`;};
+function drawProfile(z,step,ow){const s=$('profSvg');if(!s)return;const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const lo=Math.min(...z),hi=Math.max(...z),pad=30,x=i=>pad+i*(W-pad*2)/(z.length-1),y=v=>H-26-(v-lo)/((hi-lo)||1)*(H-50),tot=(z.length-1)*step/1000;
+ const d=z.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(''),km=tot.toFixed(1).replace('.',','),ih=z.indexOf(hi);
+ const tick=tot>8?2:tot>3?1:0.5;let ticks='';for(let k=tick;k<tot-tick*0.4;k+=tick){const xi=pad+k/tot*(W-pad*2);ticks+=`<line x1="${xi}" x2="${xi}" y1="${H-26}" y2="${H-21}" stroke="currentColor" opacity=".5"/><text x="${xi}" y="${H-8}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">${String(k).replace('.',',')}</text>`;}
+ s.innerHTML=`<path d="${d}L${x(z.length-1)} ${H-26}L${x(0)} ${H-26}Z" fill="#ff6a13" opacity=".18"/><path d="${d}" fill="none" stroke="#ff6a13" stroke-width="3"/>${ticks}
+ <text x="${pad}" y="${H-8}" font-size="12" fill="currentColor">0</text><text x="${W-pad}" y="${H-8}" font-size="12" text-anchor="end" fill="currentColor">${km} km${ow?' (aller)':''}</text>
+ <circle cx="${x(ih)}" cy="${y(hi)}" r="4" fill="#ff6a13"/><text x="${Math.min(W-40,Math.max(40,x(ih)))}" y="${Math.max(13,y(hi)-8)}" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">${Math.round(hi)} m</text>
+ <text x="${pad}" y="${Math.max(14,y(z[0])-8)}" font-size="12" fill="currentColor">${ih>z.length*0.12?Math.round(z[0])+' m':''}</text><text x="${W-pad}" y="${Math.max(14,y(z[z.length-1])-8)}" font-size="12" text-anchor="end" fill="currentColor">${ih<z.length*0.88&&Math.abs(z[z.length-1]-z[0])>15?Math.round(z[z.length-1])+' m':''}</text>`;};
  if(profRO)profRO.disconnect();profRO=new ResizeObserver(draw);profRO.observe(s);draw();}
-
-function renderDetail(h,msg){const s=stats(h),d=drive[h.id],t=trace[h.id];
+const fmtKm=k=>k==null?'…':k.toFixed(1).replace('.',',')+' km';
+const fmtDur=m=>m==null?'':m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):'');
+function varRow(v,h){const s=stats(v),d=drive[v.id],near=v.s&&h.s?hav(v.s.ll,h.s.ll):null;
+ return `<button type="button" class="card" data-id="${v.id}" style="margin-top:8px"><span class="bar" style="background:${DIFF[v.diff].c}"></span><span><b>${esc(v.n)}</b>
+ <span class="meta"><span class="badge" style="background:${DIFF[v.diff].c}">${v.diff}</span><span>${esc(v.type||'')}</span><span>${fmtKm(s.km)}</span><span>${s.up!=null?'+'+Math.round(s.up)+' m':''}</span><span>${s.t?'≈ '+fmtH(s.t.a):''}</span>
+ <span>${near!=null&&near<200?'même départ':near!=null?'départ à '+(near<1000?Math.round(near/10)*10+' m':(near/1000).toFixed(1).replace('.',',')+' km'):''}</span>${v.noCar?'<span>à pied du chalet</span>':d?`<span>🚗 ${fmtMin(d.min)}</span>`:''}</span></span></button>`;}
+function renderDetail(h){const s=stats(h),d=drive[h.id],t=T(h);
  const gm=`https://www.google.com/maps/dir/?api=1&destination=${h.s.ll.join(',')}&travelmode=driving`;
  const kit=['Raquettes, bâtons avec rondelles neige, chaussures montantes imperméables','Vêtements chauds en couches, gants et bonnet de rechange, lunettes de soleil, crème solaire','Thermos boisson chaude, en-cas, eau','Téléphone chargé + batterie, GPX chargé hors-ligne, frontale (nuit vers 17 h en décembre)','Petite trousse de secours et couverture de survie'];
- if(h.diff==='Difficile')kit.push('En terrain de montagne raide : DVA, pelle et sonde (et savoir s\'en servir), ou renoncer si le risque d\'avalanche est marqué');
+ const mtn=h.alpine||(h.diff==='Difficile'&&!h.off);
+ if(mtn)kit.push('En terrain de montagne raide : DVA, pelle et sonde (et savoir s\'en servir), ou renoncer si le risque d\'avalanche est marqué');
  const same=$('dIn').dataset.id===h.id,op=same?[...$('dIn').querySelectorAll('details.acc')].map(x=>x.open):[],fv=same&&$('logF')?[...$('logF').elements].map(x=>x.value):null;$('dIn').dataset.id=h.id;
- const c0=car(h.id),dep=s.t?depart(s.t.a*1.2+(d?d.min*2/60:0)):null;
- $('dIn').innerHTML=`<div class="dhead"><button type="button" class="fav" id="bFav" aria-label="Coup de cœur">♡</button><h2>${esc(h.n)}</h2><span class="badge" style="background:${DIFF[h.diff].c}">${h.diff}</span></div>
- <p class="note" style="margin:4px 0 0">${esc(h.m)} · ${esc(h.type)}${{light:' · peu fréquentée',moderate:' · fréquentation modérée',heavy:' · très fréquentée'}[h.tr]||''}</p>
+ const c0=car(h.id),dep=s.t?depart(s.t.a*1.2+(d?d.min*2/60:0)):null,vars=(h.var||[]).map(id=>D.find(x=>x.id===id)).filter(Boolean),srcL=h.off?'office de tourisme':'AllTrails';
+ $('dIn').innerHTML=`<div class="dhead"><button type="button" class="fav" id="bFav" aria-label="Coup de cœur">♡</button><h2>${esc(h.n)}</h2><span class="badge" style="background:${DIFF[h.diff].c}">${h.diffRaw&&h.diffRaw!==h.diff?esc(h.diffRaw):h.diff}</span></div>
+ <p class="note" style="margin:4px 0 0">${esc(h.m)} · ${esc(h.type||'')}${h.off?' · itinéraire raquettes balisé':''}${{light:' · peu fréquentée',moderate:' · fréquentation modérée',heavy:' · très fréquentée'}[h.tr]||''}${h.alt?' · point haut '+h.alt+' m':''}</p>
+ ${h.slogan?`<p style="margin:8px 0 0">${esc(h.slogan)}</p>`:''}
  <div class="kpis">
-  <div><b>${s.km!=null?s.km.toFixed(1).replace('.',',')+' km':'…'}</b><span>distance${h.len==null?' (A/R calculé)':''}</span></div>
-  <div><b>${s.up!=null?'+'+Math.round(s.up)+' m':'…'}</b><span>dénivelé${s.est?' (estim.)':''}</span></div>
-  <div><b>${s.t?fmtH(s.t.a):'…'}</b><span>de marche</span></div>
-  <div><b>${h.noCar?'à pied':d?fmtMin(d.min):'…'}</b><span>${h.noCar?'départ du chalet':'de route'}</span></div>
+  <div><b>${fmtKm(s.km)}</b><span>${h.ow?'aller-retour':'distance'}</span></div>
+  <div><b>${s.up!=null?'+'+Math.round(s.up)+' m':'…'}</b><span>dénivelé${h.dn!=null&&Math.abs(h.dn-h.up)>20?' (−'+Math.round(h.dn)+' m)':''}</span></div>
+  <div><b>${s.t?fmtH(s.t.a):'…'}</b><span>de marche${h.dur?' · office : '+fmtDur(h.dur):''}</span></div>
+  <div><b>${h.noCar?'à pied':d?fmtMin(d.min):'…'}</b><span>${h.noCar?'départ du chalet':d?'de route · '+Math.round(d.km)+' km':'de route'}</span></div>
  </div>
  <div class="sum"><div id="dSumWx"><span>Météo</span><b>…</b></div><div><span>Départ conseillé du chalet</span><b>${dep||'…'}</b></div></div>
- ${h.alpine||h.diff==='Difficile'?`<div class="warnbox"><b>Itinéraire de montagne en hiver.</b> Lis le BERA la veille et renonce au moindre doute.</div>`:''}
+ ${mtn?`<div class="warnbox"><b>Itinéraire de montagne en hiver.</b> Lis le BERA la veille et renonce au moindre doute.</div>`:''}
  <div id="dAl"></div>
- <div class="btns">${h.noCar?'':`<a class="btn" href="${gm}">🚗 Y aller</a>`}<button class="btn ghost" id="bGpx" ${t?'':'disabled'}>GPX</button><button class="btn ghost" id="bZoom">Voir sur la carte</button></div>
+ <div class="btns">${h.noCar?'':`<a class="btn" href="${gm}">🚗 Y aller</a>`}<button class="btn ghost" id="bGpx" ${t?'':'disabled'}>GPX</button>${h.gpx?`<a class="btn ghost" href="${esc(h.gpx)}" target="_blank" rel="noopener">GPX officiel</a>`:''}<button class="btn ghost" id="bZoom">Voir sur la carte</button></div>
+ ${h.off?`<details class="acc"><summary>Topo officiel</summary>
+  ${h.desc?`<p style="white-space:pre-line">${esc(h.desc)}</p>`:''}${h.topo?`<h3>Itinéraire pas à pas</h3><p style="white-space:pre-line">${esc(h.topo)}</p>`:''}
+  ${h.acc?`<h3>Accès et parking</h3><p style="white-space:pre-line">${esc(h.acc)}</p>`:''}
+  <ul class="tips">${h.period?`<li>Ouverture : ${esc(h.period)}</li>`:''}${h.tarif?`<li>${esc(h.tarif)}</li>`:''}${h.tel?`<li>Office de tourisme : <a href="tel:${esc(h.tel.replace(/\s/g,''))}" style="color:var(--fir);font-weight:600">${esc(h.tel)}</a></li>`:''}
+  <li>Altitude ${h.altMin||'?'} → ${h.alt} m${h.dur?' · durée annoncée par l\'office : '+fmtDur(h.dur):''}</li></ul>
+  <p class="note">Source : <a href="${esc(h.url)}" target="_blank" rel="noopener" style="color:var(--fir)">${esc(h.src)}</a>. Vérifie l'ouverture et l'enneigement auprès de l'office avant de partir.</p></details>`:''}
+ ${vars.length?`<details class="acc"${same?'':' open'}><summary>Variantes et sorties qui partagent le tracé (${vars.length})</summary>
+  <p class="note" style="margin:0">Même départ ou une partie du parcours en commun : pour raccourcir, rallonger ou changer de sommet selon la neige.</p>
+  <div id="dVar">${vars.map(v=>varRow(v,h)).join('')}</div></details>`:''}
  <details class="acc"><summary>Météo 7 jours${h.alt?' au point haut ('+h.alt+' m)':''}</summary><div id="dWx"><p class="note">Chargement de la météo…</p></div></details>
  <details class="acc"><summary>Avalanche · bon à savoir · Louki</summary>
   <div class="warnbox" style="border-left-color:var(--or);margin-top:0"><b>Avalanche :</b> ${h.mf?'bulletin du massif <b>'+h.mf+'</b>':'choisis le massif sur la carte du BERA'}${h.alt?' · point haut ≈ '+h.alt+' m':''}. <a href="${BERA}" target="_blank" rel="noopener" style="color:var(--fir);font-weight:600">Ouvrir le BERA Météo-France →</a><br><span class="note">Risque 1–2 : sortie possible en restant sur l'itinéraire. Risque 3 et plus : uniquement les sorties faciles en forêt ou en fond de vallée.</span></div>
-  ${h.alpine||h.diff==='Difficile'?`<p class="note">Non balisé raquettes. Évite après de fortes chutes de neige ou par redoux.</p>`:''}
-  <ul class="tips" style="margin-top:12px">${h.notes.map(x=>`<li>${esc(x)}</li>`).join('')}<li>${DOG[h.dog]?(h.dog==='na'?'Louki : pas d\'info chiens sur cette sortie, se renseigner avant.':'Louki : '+DOG[h.dog].l.toLowerCase()+' (AllTrails). Toujours en laisse près des troupeaux, des skieurs et sur les pistes damées.'):''}</li>${h.dogNote?`<li>${esc(h.dogNote)}</li>`:''}</ul></details>
+  ${mtn?`<p class="note">Non balisé raquettes. Évite après de fortes chutes de neige ou par redoux.</p>`:''}
+  <ul class="tips" style="margin-top:12px">${(h.notes||[]).map(x=>`<li>${esc(x)}</li>`).join('')}<li>${DOG[h.dog]?(h.dog==='na'?'Louki : pas d\'info chiens sur cette sortie, se renseigner avant.':'Louki : '+DOG[h.dog].l.toLowerCase()+' ('+(h.off?'office de tourisme':'AllTrails')+'). Toujours en laisse près des troupeaux, des skieurs et sur les pistes damées.'):''}</li>${h.dogNote?`<li>${esc(h.dogNote)}</li>`:''}</ul></details>
  <details class="acc"><summary>Temps détaillés et profil</summary>
   ${s.t?`<table class="times"><thead><tr><th></th><th>Neige tassée / trace faite</th><th>Neige fraîche, trace à faire</th></tr></thead><tbody>
    <tr><td>Marche</td><td>${fmtH(s.t.a)}</td><td>${fmtH(s.t.b)}</td></tr>
    <tr><td>+ pauses (≈ 20 %)</td><td>${fmtH(s.t.a*1.2)}</td><td>${fmtH(s.t.b*1.2)}</td></tr>
    ${d?`<tr><td>+ route aller-retour</td><td>${fmtH(s.t.a*1.2+d.min*2/60)}</td><td>${fmtH(s.t.b*1.2+d.min*2/60)}</td></tr>`:''}
    <tr class="tot"><td>Départ conseillé du chalet</td><td>${depart(s.t.a*1.2+(d?d.min*2/60:0))}</td><td>${depart(s.t.b*1.2+(d?d.min*2/60:0))}</td></tr></tbody></table>
-   <p class="note">Base : 3 km/h, 300 m/h en montée et 600 m/h en descente en neige tassée ; 2 km/h, 200 m/h et 450 m/h en neige fraîche. Départ calculé pour être rentré au chalet avant 16 h 30.</p>`:'<p class="note">En attente du tracé pour calculer.</p>'}
-  <h3>Profil départ → point clé</h3>
+   <p class="note">Base : 3 km/h, 300 m/h en montée et 600 m/h en descente en neige tassée ; 2 km/h, 200 m/h et 450 m/h en neige fraîche. Départ calculé pour être rentré au chalet avant 16 h 30.</p>`:'<p class="note">Pas de tracé pour calculer : voir la fiche AllTrails.</p>'}
+  <h3>Profil ${h.ow?'de l\'aller (retour par le même chemin)':h.ind?'aller (retour par le même chemin)':'complet'}</h3>
   <div class="prof"><svg id="profSvg"></svg></div>
-  <p class="note">${h.trace?(t&&t.z?'Altitudes '+(eleSrc[h.id]||'IGN')+' le long du tracé.':t?'Altitudes indisponibles pour le moment (réseau ?) : dénivelé et temps non calculés. Rouvre la fiche plus tard.':msg||'Chargement…'):'Pas de tracé dessiné pour cette boucle : voir AllTrails.'}</p></details>
+  <p class="note">${t?(h.ind?'Tracé indicatif : chemins IGN entre le départ et le point clé (la boucle exacte est sur la fiche AllTrails). ':'Tracé officiel de l\'office de tourisme. ')+'Altitudes IGN (RGE ALTI) tous les '+Math.round(t.step)+' m.':'Pas de tracé dessiné pour cette sortie : voir la fiche AllTrails.'}</p></details>
  <details class="acc"><summary>Dans le sac</summary><ul class="tips">${kit.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>
- <details class="acc"><summary>Hors-ligne et fiche ${h.url.includes('alltrails')?'AllTrails':'office de tourisme'}</summary>
-  <div class="btns" style="margin-top:0"><a class="btn ghost" href="${h.url}">Fiche ${h.url.includes('alltrails')?'AllTrails':'office de tourisme'}</a><button class="btn ghost" id="bOff" ${t&&map?'':'disabled'}>Préparer hors-ligne</button></div>
+ <details class="acc"><summary>Hors-ligne et fiche ${srcL}</summary>
+  <div class="btns" style="margin-top:0"><a class="btn ghost" href="${esc(h.url)}" target="_blank" rel="noopener">Fiche ${srcL}</a><button class="btn ghost" id="bOff" ${t&&map?'':'disabled'}>Préparer hors-ligne</button></div>
   <p class="note" id="offNote">« Préparer hors-ligne » télécharge la carte autour du tracé (zooms 12 à 16) dans l'appli installée ; le tracé, la météo et les temps déjà chargés restent aussi disponibles sans réseau. Garde le GPX dans une appli GPS en secours (Organic Maps, gratuite).</p>
   <p class="note">Départ : ${esc(h.s.n)} (${h.s.ll[0].toFixed(5)}, ${h.s.ll[1].toFixed(5)}).${h.o?' Point clé : '+esc(h.o.n)+'.':''}</p></details>
  <details class="acc"><summary><span>Mon carnet (<span id="dLogN">${c0.logs.length}</span>)</span></summary>
@@ -432,7 +368,8 @@ function renderDetail(h,msg){const s=stats(h),d=drive[h.id],t=trace[h.id];
  </form></details>`;
  $('dIn').querySelectorAll('details.acc').forEach((x,i)=>{if(op[i])x.open=true;});
  if(fv)[...$('logF').elements].forEach((x,i)=>{if(x.name&&fv[i]!=null)x.value=fv[i];});
- if(t&&t.z)drawProfile(t.z,t.step);
+ if(t&&t.z)drawProfile(t.z,t.step,h.ow||h.ind);
+ $('dIn').querySelectorAll('#dVar .card').forEach(b=>b.onclick=()=>{select(b.dataset.id,true);});
  $('bGpx').onclick=()=>dlGpx(h);$('bZoom').onclick=()=>{zoomTo(h);$('map').scrollIntoView({behavior:'smooth'});};$('bOff').onclick=()=>prefetch(h);
  $('bFav').onclick=()=>{const c=car(h.id);carSave(h.id,{fav:!c.fav,logs:c.logs});};
  $('logF').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),c=car(h.id),date=f.get('date');if(!date)return;
@@ -460,15 +397,16 @@ function detailWx(h){const el=$('dWx');if(!el)return;const w=WX[h.id];
  <p class="note">Liseré vert = journée favorable (beau temps, peu de vent). ${wxAt?'Prévisions du '+esc(new Date(wxAt).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'.':''}</p>`;
  el.querySelectorAll('button[data-d]').forEach(b=>b.onclick=()=>{const k=[0,1,2,3,4,5,6].find(n=>dayKey(n)===b.dataset.d);if(k==null)return;st.day=k;$('fDay').value=k;renderList();detailWx(h);});}
 function depart(hours){const back=16.5*60,m=Math.round((back-hours*60)/15)*15;if(m<7*60)return 'trop long pour la journée';return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0');}
-function zoomTo(h){if(!map)return;const t=trace[h.id];if(t)map.fitBounds(L.latLngBounds(t.ll).pad(0.2));else map.setView(h.s.ll,14);}
-function dlGpx(h){const t=trace[h.id];if(!t)return;const pts=t.rs||t.ll,z=t.rs?t.z:null;
- const trk=pts.map((p,i)=>`<trkpt lat="${p[0].toFixed(6)}" lon="${p[1].toFixed(6)}">${z?`<ele>${Math.round(z[i])}</ele>`:''}</trkpt>`).join('\n');
+function zoomTo(h){if(!map)return;const t=T(h);if(t)map.fitBounds(L.latLngBounds(t.ll).pad(0.2));else map.setView(h.s.ll,14);}
+function dlGpx(h){const t=T(h);if(!t)return;const cum=[0];for(let i=1;i<t.ll.length;i++)cum.push(cum[i-1]+hav(t.ll[i-1],t.ll[i]));
+ const zAt=c=>{if(!t.z)return null;const f=c/t.step,i=Math.min(t.z.length-2,Math.floor(f)),r=Math.min(1,f-i);return t.z[i]+(t.z[i+1]-t.z[i])*r;};
+ const trk=t.ll.map((p,i)=>{const e=zAt(cum[i]);return `<trkpt lat="${p[0].toFixed(5)}" lon="${p[1].toFixed(5)}">${e!=null?`<ele>${Math.round(e)}</ele>`:''}</trkpt>`;}).join('\n');
  const wpt=[h.s,...(h.via||[]),h.o].filter(Boolean).map(p=>`<wpt lat="${p.ll[0]}" lon="${p.ll[1]}"><name>${esc(p.n)}</name></wpt>`).join('\n');
- const x=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Claude" xmlns="http://www.topografix.com/GPX/1/1">\n${wpt}\n<trk><name>${esc(h.n)} (indicatif)</name><trkseg>\n${trk}\n</trkseg></trk>\n</gpx>\n`;
+ const x=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Randos raquettes" xmlns="http://www.topografix.com/GPX/1/1">\n${wpt}\n<trk><name>${esc(h.n)}${h.ind?' (indicatif)':''}</name><trkseg>\n${trk}\n</trkseg></trk>\n</gpx>\n`;
  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'application/gpx+xml'}));a.download=h.id+'.gpx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);}catch(e){}}
 // carte hors-ligne : charge les tuiles autour du tracé ; le service worker (sw.js) les garde en cache
 let baseUrl=null;
-function prefetch(h){const t=trace[h.id];if(!t||!baseUrl)return;const b=L.latLngBounds(t.ll).pad(0.15),urls=[];
+function prefetch(h){const t=T(h);if(!t||!baseUrl)return;const b=L.latLngBounds(t.ll).pad(0.15),urls=[];
  const tx=(lo,z)=>Math.floor((lo+180)/360*2**z),ty=(la,z)=>{const r=la*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z);};
  for(let z=12;z<=16;z++){for(let x=tx(b.getWest(),z);x<=tx(b.getEast(),z);x++)for(let y=ty(b.getNorth(),z);y<=ty(b.getSouth(),z);y++)urls.push(baseUrl.replace('{z}',z).replace('{x}',x).replace('{y}',y));}
  const list=urls.slice(0,600),total=list.length;let done=0,bad=0;$('bOff').disabled=true;
@@ -479,7 +417,7 @@ function prefetch(h){const t=trace[h.id];if(!t||!baseUrl)return;const b=L.latLng
 // géolocalisation
 let meMk=null,meAcc=null,watchId=null,firstFix=true;
 function locMsg(s){$('locMsg').textContent=s;$('locMsg').classList.toggle('on',!!s);}
-function distToTrace(ll){const h=sel(),t=h&&trace[h.id];if(!t)return null;let m=1e9;for(const p of t.ll){const d=hav(ll,p);if(d<m)m=d;}return m;}
+function distToTrace(ll){const h=sel(),t=h&&T(h);if(!t)return null;let m=1e9;for(const p of t.ll){const d=hav(ll,p);if(d<m)m=d;}return m;}
 $('bLoc').onclick=()=>{if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null;$('bLoc').textContent='📍 Me localiser';locMsg('');return;}
  if(!navigator.geolocation||!map){locMsg('Position indisponible sur cet appareil.');return;}
  locMsg('Recherche de ta position…');firstFix=true;$('bLoc').textContent='■ Arrêter';
@@ -492,23 +430,23 @@ $('bLoc').onclick=()=>{if(watchId!=null){navigator.geolocation.clearWatch(watchI
    locMsg(e.code===1?'Localisation refusée : autorise-la pour cette appli dans les réglages du téléphone (Chrome > Paramètres des sites > Position).':'Position introuvable (pas de signal GPS ?). Réessaie à découvert.');},
   {enableHighAccuracy:true,maximumAge:10000,timeout:30000});};
 
-let run=0;
-async function select(id,fromList){st.sel=id;const h=sel(),my=++run;renderList();$('detail').hidden=false;renderDetail(h);
- if(map){lay.clearLayers();
-  L.circleMarker(h.s.ll,{radius:9,color:'#fff',weight:3,fillColor:'#ff6a13',fillOpacity:1}).addTo(lay).bindTooltip('Départ · '+h.s.n,{permanent:true,direction:'top',offset:[0,-10],className:'pinlbl'});
-  if(h.o)L.circleMarker(h.o.ll,{radius:9,color:'#fff',weight:3,fillColor:'#ff6a13',fillOpacity:1}).addTo(lay).bindTooltip(h.o.n,{permanent:true,direction:'right',offset:[10,0],className:'pinlbl'});
-  map.setView(h.s.ll,14);}
- if(fromList)$('map').scrollIntoView({behavior:'smooth'});
- if(!h.trace)return;
- try{const t=await getTrace(h);if(my!==run)return;
-  if(map){L.polyline(t.ll,{color:'#ff6a13',weight:6,opacity:.95}).addTo(lay);L.polyline(t.ll,{color:'#fff',weight:2,opacity:.9,dashArray:'2 10'}).addTo(lay);zoomTo(h);}
-  renderDetail(h);renderList();}
- catch(e){if(my===run)renderDetail(h,'Tracé indisponible pour le moment (réseau ?). Réessaie plus tard ou utilise la fiche AllTrails.');}}
+function select(id,fromList){st.sel=id;const h=sel();if(!h)return;renderList();$('detail').hidden=false;renderDetail(h);
+ if(map){lay.clearLayers();const t=T(h);
+  if(t){L.polyline(t.ll,{color:'#ff6a13',weight:6,opacity:.95}).addTo(lay);L.polyline(t.ll,{color:'#fff',weight:2,opacity:.9,dashArray:'2 10'}).addTo(lay);}
+  L.circleMarker(h.s.ll,{radius:9,color:'#fff',weight:3,fillColor:'#ff6a13',fillOpacity:1}).addTo(lay).bindTooltip('Départ · '+h.s.n.replace(/^Départ · /,''),{permanent:true,direction:'top',offset:[0,-10],className:'pinlbl'});
+  const top=h.o?h.o:h.hi&&h.alt?{n:h.alt+' m',ll:h.hi}:null;
+  if(top&&hav(top.ll,h.s.ll)>150)L.circleMarker(top.ll,{radius:7,color:'#fff',weight:3,fillColor:'#10201b',fillOpacity:1}).addTo(lay).bindTooltip(h.o?h.o.n:'▲ '+top.n,{permanent:true,direction:'right',offset:[10,0],className:'pinlbl'});
+  zoomTo(h);}
+ if(fromList)$('map').scrollIntoView({behavior:'smooth'});}
 
 // filtres
 document.querySelectorAll('#fDiff .chip,#fTraf .chip').forEach(b=>b.onclick=()=>{const set=b.closest('#fDiff')?st.diff:st.traf,v=b.dataset.v;
  if(set.has(v)&&set.size>1)set.delete(v);else set.add(v);b.classList.toggle('on',set.has(v));renderList();});
-$('f60').onclick=()=>{st.max60=!st.max60;$('f60').classList.toggle('on',st.max60);renderList();};
+$('fDrive').onchange=e=>{st.maxDrive=+e.target.value;renderList();};
+$('fSect').onchange=e=>{st.sect=e.target.value;renderList();};
+$('fType').onchange=e=>{st.type=e.target.value;renderList();};
+$('fOff').onclick=()=>{st.off=!st.off;$('fOff').classList.toggle('on',st.off);renderList();};
+let qT=null;$('fQ').oninput=e=>{clearTimeout(qT);qT=setTimeout(()=>{st.q=e.target.value.trim();renderList();},150);};
 $('sort').onchange=e=>{st.sort=e.target.value;renderList();};
 $('fDur').onchange=e=>{st.dur=+e.target.value;renderList();};
 $('fUp').onchange=e=>{st.upMax=+e.target.value;renderList();};
@@ -523,19 +461,22 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
 const sheet=$('filt');
 $('bFilt').onclick=()=>sheet.showModal();$('fClose').onclick=$('fGo').onclick=()=>sheet.close();
 sheet.onclick=e=>{const r=sheet.getBoundingClientRect();if(e.target===sheet&&(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right))sheet.close();};
-$('fReset').onclick=()=>{Object.assign(st,{diff:new Set(['Facile','Modéré','Difficile']),traf:new Set(['light','moderate','heavy','na']),max60:true,dur:99,upMax:9999,dog:false,fav:false,todo:false});
- document.querySelectorAll('#fDiff .chip,#fTraf .chip,#f60').forEach(b=>b.classList.add('on'));['fDog','fFav','fTodo'].forEach(b=>$(b).classList.remove('on'));
- $('fDur').value='99';$('fUp').value='9999';renderList();};
+$('fReset').onclick=()=>{Object.assign(st,{diff:new Set(['Facile','Modéré','Difficile']),traf:new Set(['light','moderate','heavy','na']),maxDrive:60,dur:99,upMax:9999,dog:false,fav:false,todo:false,sect:'',off:false,type:'',q:''});
+ document.querySelectorAll('#fDiff .chip,#fTraf .chip').forEach(b=>b.classList.add('on'));['fDog','fFav','fTodo','fOff'].forEach(b=>$(b).classList.remove('on'));
+ $('fDur').value='99';$('fUp').value='9999';$('fDrive').value='60';$('fSect').value='';$('fType').value='';$('fQ').value='';renderList();};
 $('fDay').onchange=e=>{st.day=+e.target.value;renderList();const h=sel();if(h)detailWx(h);};
 
 // météo : une seule requête Open-Meteo pour toutes les sorties, au point haut
-async function loadWeather(){const P=D.map(h=>({ll:(h.o||h.s).ll,el:h.alt||1300}));
- const u='https://api.open-meteo.com/v1/forecast?latitude='+P.map(p=>p.ll[0].toFixed(4)).join(',')+'&longitude='+P.map(p=>p.ll[1].toFixed(4)).join(',')+'&elevation='+P.map(p=>p.el).join(',')
-  +'&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,wind_speed_10m_max,wind_gusts_10m_max&hourly=snow_depth,freezing_level_height&timezone=Europe%2FParis&forecast_days=7';
- try{const j=await getJson(u,25000),arr=Array.isArray(j)?j:[j];
-  arr.forEach((r,i)=>{const d=r.daily,hr=r.hourly||{time:[]};WX[D[i].id]=d.time.map((t,k)=>{const x=hr.time.indexOf(t+'T12:00');
+async function loadWeather(){if(!D.length)return;
+ const key=h=>{const ll=h.hi||(h.o||h.s).ll,el=h.alt||1300;return ll[0].toFixed(2)+','+ll[1].toFixed(2)+','+Math.round(el/100)*100;},P=[],ix={};
+ for(const h of D){const k=key(h);if(!(k in ix)){ix[k]=P.length;const [a,b,c]=k.split(',');P.push({la:a,lo:b,el:c});}}
+ const daily='&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,wind_speed_10m_max,wind_gusts_10m_max&hourly=snow_depth,freezing_level_height&timezone=Europe%2FParis&forecast_days=7';
+ try{const res=[];for(let i=0;i<P.length;i+=50){const c=P.slice(i,i+50);
+   const j=await getJson('https://api.open-meteo.com/v1/forecast?latitude='+c.map(p=>p.la).join(',')+'&longitude='+c.map(p=>p.lo).join(',')+'&elevation='+c.map(p=>p.el).join(',')+daily,25000);res.push(...(Array.isArray(j)?j:[j]));}
+  const days=res.map(r=>{const d=r.daily,hr=r.hourly||{time:[]};return d.time.map((t,k)=>{const x=hr.time.indexOf(t+'T12:00');
    return {date:t,code:d.weather_code[k],tmin:d.temperature_2m_min[k],tmax:d.temperature_2m_max[k],snow:d.snowfall_sum[k],wind:d.wind_speed_10m_max[k],gust:d.wind_gusts_10m_max[k],
     fz:x>=0&&hr.freezing_level_height?hr.freezing_level_height[x]:null,sd:x>=0&&hr.snow_depth?hr.snow_depth[x]:null};});});
+  for(const k in WX)delete WX[k];for(const h of D)WX[h.id]=days[ix[key(h)]];
   wxAt=Date.now();try{localStorage.setItem('rr-wx',JSON.stringify({at:wxAt,d:WX}));}catch(e){}
   $('wxNote').textContent='Météo à 7 jours au point haut de chaque sortie (Open-Meteo). Choisis le jour avec 📅 en haut et trie par « Meilleure météo ».';}
  catch(e){$('wxNote').textContent=wxAt?'Hors réseau : météo du '+new Date(wxAt).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' (peut être dépassée).':'Météo indisponible pour le moment (réseau ?).';}
@@ -567,10 +508,18 @@ else{
  let ok=0,bad=0;for(const l of [plan,topo,photo]){l.on('tileload',()=>ok++);l.on('tileerror',()=>{bad++;if(!ok&&bad>=4)$('warn').classList.add('on');});}
  mk=L.layerGroup().addTo(map);lay=L.layerGroup().addTo(map);
  L.marker(HOME.ll,{zIndexOffset:-1000,icon:L.divIcon({className:'',html:'<div class="pinlbl" style="cursor:pointer">★ Chalet du Rosay</div>',iconSize:null,iconAnchor:[62,40]})}).addTo(map).on('click',()=>{const h=D.find(x=>x.fav);if(h)select(h.id,false);});
- map.fitBounds(L.latLngBounds(D.map(h=>h.s.ll)).pad(0.05));
 }
 if(typeof L==='undefined')$('bLoc').hidden=true;
-renderCarnet();computeDrives();loadWeather();
+async function boot(){let j;
+ try{j=await getJson('randos.json',30000);}catch(e){$('count').textContent='Sorties indisponibles';$('list').innerHTML='<p>Impossible de charger la liste des sorties (réseau ?). Ouvre l\'appli une première fois avec du réseau, ensuite elle marche hors-ligne.</p>';$('driveNote').textContent='';return;}
+ D=j.items;GEN=j.gen;D.forEach(h=>{if(h.drive)drive[h.id]=h.drive;});
+ const secs=[...new Set(D.map(sect))].map(x=>[x,D.filter(h=>sect(h)===x).length]).sort((a,b)=>b[1]-a[1]);
+ $('fSect').innerHTML='<option value="">Tous les secteurs</option>'+secs.map(([x,n])=>`<option value="${esc(x)}">${esc(x)} (${n})</option>`).join('');
+ const nOff=D.filter(h=>h.off).length,nVar=D.filter(h=>h.var&&h.var.length).length;
+ $('driveNote').textContent=`${D.length} sorties dont ${nOff} itinéraires raquettes balisés par les offices de tourisme, ${nVar} avec variantes ou sorties liées (⑂). Temps de route depuis le chalet calculés avec l'IGN (hors bouchons et neige sur la route). Données du ${new Date(GEN).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}.`;
+ if(map){const v=D.filter(visible);map.fitBounds(L.latLngBounds((v.length?v:D).map(h=>h.s.ll).concat([HOME.ll])).pad(0.05));}
+ renderCarnet();loadWeather();}
+renderList();boot();
 }
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');</script>
